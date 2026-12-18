@@ -1827,14 +1827,14 @@ function endMatch() {
   const me = rank.indexOf(G.player) + 1;
 
   // 段位结算：第 1 加一分，第 2 不变，第 3 名及以后扣一分；扣到底就掉段
-  let delta = 0, upTier = false, downTier = false;
+  let delta = 0, upTier = false, downTier = false, floorHit = false;
   if (me === 1) { RANK.pts += 1; delta = 1; }
   else if (me >= 3) {
-    RANK.pts -= 1; delta = -1;
-    if (RANK.pts < 0) {
-      if (RANK.tier > 0) { RANK.tier -= 1; RANK.pts = Math.max(0, RANKS[RANK.tier].need - 1); downTier = true; }
-      else RANK.pts = 0;
-    }
+    if (RANK.pts > 0) { RANK.pts -= 1; delta = -1; }
+    else if (RANK.tier > 0) {
+      RANK.tier -= 1; RANK.pts = Math.max(0, RANKS[RANK.tier].need - 1);
+      delta = -1; downTier = true;
+    } else { floorHit = true; }
   }
   while (RANK.tier < RANKS.length - 1 && RANK.pts >= RANKS[RANK.tier].need) {
     RANK.pts -= RANKS[RANK.tier].need;
@@ -1860,6 +1860,7 @@ function endMatch() {
   else if (downTier) rankMsg = '掉段 → ' + RANKS[RANK.tier].name;
   else if (delta > 0) rankMsg = '段位 +1 · ' + RANK.pts + '/' + RANKS[RANK.tier].need;
   else if (delta < 0) rankMsg = '段位 -1 · ' + RANK.pts + '/' + RANKS[RANK.tier].need;
+  else if (floorHit) rankMsg = '已是最低段位 · ' + RANK.pts + '/' + RANKS[RANK.tier].need;
 
   document.getElementById('overInfo').textContent =
     `本局 ${G.player.kills} 杀 · 得分 ${G.player.score} · 等级 ${G.player.level}`;
