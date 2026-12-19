@@ -59,17 +59,64 @@ const WEAPONS = {
   fireball:{ name: '火球', dmg: 24, cd: 0.82, speed: 490, range: 540, kind: 'proj', aoe: 108, color: '#ff8a2b' },
   laser:   { name: '激光', dmg: 15, cd: 0.34, speed: 0,   range: 620, kind: 'hitscan', color: '#ff5252' },
   blade:   { name: '短刀', dmg: 17, cd: 0.36, speed: 0,   range: 118, kind: 'melee', color: '#c94f45' },
+  frost:   { name: '冰锥', dmg: 16, cd: 0.52, speed: 640, range: 600, kind: 'proj', aoe: 58, color: '#96d2f0' },
+  poison:  { name: '毒镖', dmg: 11, cd: 0.44, speed: 580, range: 560, kind: 'proj', aoe: 52, color: '#a8c450' },
+  grenade: { name: '手雷', dmg: 26, cd: 1.10, speed: 430, range: 520, kind: 'proj', aoe: 112, life: 0.85, color: '#8d8f96' },
+  shuriken:{ name: '飞镖', dmg: 13, cd: 0.38, speed: 720, range: 620, kind: 'proj', color: '#9aa3b2' },
+  mine:    { name: '地雷', dmg: 28, cd: 0.95, speed: 380, range: 420, kind: 'proj', aoe: 104, life: 0.45, color: '#c8965a' },
+  staff:   { name: '金箍棒', dmg: 22, cd: 0.52, speed: 0, range: 152, kind: 'melee', color: '#f0ba50' },
+  chain:   { name: '链电', dmg: 13, cd: 0.62, speed: 0,   range: 600, kind: 'hitscan', color: '#7ed6d6' },
+  scythe:  { name: '镰刀', dmg: 20, cd: 0.45, speed: 0,   range: 136, kind: 'melee', color: '#b49ae0' },
+  axe:     { name: '巨斧', dmg: 28, cd: 0.85, speed: 0,   range: 150, kind: 'melee', color: '#b8b6c0' },
+  sermon:  { name: '圣言', dmg: 15, cd: 0.58, speed: 600, range: 580, kind: 'proj', aoe: 70, color: '#cedeff' },
 };
 
-// ---------- 数据：英雄 ----------
+// ---------- 数据：英雄（17 名，与桌面版同一套数值） ----------
 const HEROES = [
-  { id:'ninja',  name:'黑衣忍者', color:'#35c98a', hearts:5, weapon:'bow',      spd:1.03, dashRed:0.55, dashCost:12, skill:'senbon', skillCd:8.0,  skillName:'千本' },
-  { id:'scout',  name:'游侠斥候', color:'#cea870', hearts:4, weapon:'bow',      spd:1.08, dashRed:0.40, dashCost:9,  skill:'blink',  skillCd:5.0,  skillName:'疾影' },
-  { id:'wizard', name:'蓝袍巫师', color:'#5c80e0', hearts:4, weapon:'fireball', spd:1.00, dashRed:0.30, dashCost:15, skill:'nova',   skillCd:6.5,  skillName:'霜环' },
-  { id:'laser',  name:'镭射眼',   color:'#e0574a', hearts:5, weapon:'laser',    spd:1.00, dashRed:0.30, dashCost:15, skill:'fan',    skillCd:6.0,  skillName:'三束齐射' },
-  { id:'gunner', name:'机炮手',   color:'#d8b26a', hearts:5, weapon:'shotgun',  spd:1.00, dashRed:0.30, dashCost:15, skill:'burst',  skillCd:7.0,  skillName:'火力压制' },
-  { id:'blade',  name:'赤面刀客', color:'#c94f45', hearts:4, weapon:'blade',    spd:1.05, dashRed:0.35, dashCost:14, skill:'slash',  skillCd:5.5,  skillName:'居合' },
+  { id:'ninja',  name:'黑衣忍者', tag:'初始', color:'#35c98a', hearts:5, weapon:'bow',      spd:1.03, dashRed:0.55, dashCost:12, skill:'senbon',      skillCd:8.0,  skillName:'忍法·千本', cost:0,    desc:'标准五心，移速略快，攻守均衡', passive:'忍者步法 · 翻滚减伤 55%、耗体力 12' },
+  { id:'scout',  name:'游侠斥候', tag:'金币', color:'#cea870', hearts:4, weapon:'bow',      spd:1.08, dashRed:0.40, dashCost:9,  skill:'blink',       skillCd:5.0,  skillName:'疾影',     cost:380,  desc:'最便宜的机动位，跑得快、滚得勤，全靠走位躲弹', passive:'轻装 · 翻滚耗体力 9、距离 +15%、减伤 40%' },
+  { id:'green',  name:'青鸾',     tag:'金币', color:'#48a89e', hearts:4, weapon:'bow',      spd:1.04, dashRed:0.30, dashCost:15, skill:'rain',        skillCd:9.5,  skillName:'青羽箭雨', cost:650,  desc:'女弓手 · 触爆箭，走位轻盈，箭尖开花', passive:'触爆箭 · 命中溅射，翻滚后 1.5 秒提速 12%' },
+  { id:'wizard', name:'蓝袍巫师', tag:'金币', color:'#5c80e0', hearts:4, weapon:'fireball', spd:1.00, dashRed:0.30, dashCost:15, skill:'nova',        skillCd:6.5,  skillName:'霜环',     cost:1100, desc:'初始火球，命中即炸，群伤强', passive:'法盾 · 起步 1 层护身盾', kitShield:1 },
+  { id:'laser',  name:'镭射眼',   tag:'金币', color:'#e25858', hearts:5, weapon:'laser',    spd:1.00, dashRed:0.30, dashCost:15, skill:'fan',         skillCd:10.0, skillName:'三棱光',   cost:1800, desc:'初始激光，瞬发命中，可穿墙', passive:'初始激光 · 可穿墙' },
+  { id:'gunner', name:'机炮手',   tag:'金币', color:'#bc985c', hearts:5, weapon:'shotgun',  spd:1.00, dashRed:0.30, dashCost:15, skill:'burst',       skillCd:8.0,  skillName:'火力压制', cost:2400, desc:'贴脸霰弹，一喷一片，靠站桩压人', passive:'霰弹体质 · 五心站桩' },
+  { id:'knife',  name:'赤面刀客', tag:'金币', color:'#c64a4a', hearts:4, weapon:'blade',    spd:1.00, dashRed:0.30, dashCost:15, skill:'slash',       skillCd:9.0,  skillName:'居合',     cost:3200, desc:'近战短刀，贴脸横斩，一刀可斩多人', passive:'刀客 · 起步 1 把环刃、近战挥砍范围 +10%', kitOrbit:1 },
+  { id:'snow',   name:'雪女',     tag:'金币', color:'#96d2f0', hearts:4, weapon:'frost',    spd:1.00, dashRed:0.30, dashCost:15, skill:'blizzard',    skillCd:9.0,  skillName:'极寒领域', cost:4600, desc:'冰锥减速流，用控制换生存', passive:'冰霜护体 · 受伤 -12%，起步自带冰圈', dmgReduce:0.12 },
+  { id:'pyro',   name:'炼金毒师', tag:'金币', color:'#a8c450', hearts:4, weapon:'poison',   spd:1.00, dashRed:0.30, dashCost:15, skill:'gascloud',    skillCd:10.0, skillName:'毒雾',     cost:6000, desc:'毒镖叠伤，靠持续的毒把血磨干', passive:'毒雾体质 · 中毒更狠' },
+  { id:'jugg',   name:'重装炮台', tag:'金币', color:'#a8b0be', hearts:7, weapon:'grenade',  spd:0.93, dashRed:0.30, dashCost:15, skill:'grenade5',    skillCd:15.0, skillName:'弹幕轰炸', cost:8400, desc:'七心重甲，手雷洗地，走得慢但扛得住', passive:'重甲 · 受伤 -11%', dmgReduce:0.11 },
+  { id:'bat',    name:'老爷',     tag:'钻石', color:'#565c6e', hearts:5, weapon:'shuriken', spd:1.00, dashRed:0.30, dashCost:15, skill:'smoke',       skillCd:12.0, skillName:'烟雾弹',   cost:40,   desc:'五心均衡，自带飞镖，正面硬刚', passive:'均衡五心 · 飞镖穿透', gem:true },
+  { id:'gears',  name:'机械师',   tag:'钻石', color:'#c8965a', hearts:5, weapon:'mine',     spd:1.00, dashRed:0.30, dashCost:15, skill:'minefield',   skillCd:8.5,  skillName:'布雷',     cost:70,   desc:'地雷流，靠预判与走位收人头', passive:'工兵直觉 · 拾取范围 +120', magnet:212, gem:true },
+  { id:'wukong', name:'孙悟空',   tag:'钻石', color:'#f0ba50', hearts:5, weapon:'staff',    spd:1.00, dashRed:0.30, dashCost:15, skill:'sweep',       skillCd:10.0, skillName:'如意金箍', cost:96,   desc:'金箍棒横扫成片，一棍扫开一条路', passive:'筋斗云 · 翻滚距离 +18%', gem:true },
+  { id:'chrono', name:'时之沙漏', tag:'钻石', color:'#7ed6d6', hearts:5, weapon:'chain',    spd:1.00, dashRed:0.30, dashCost:15, skill:'slowtime',    skillCd:14.0, skillName:'时间凝滞', cost:160,  desc:'链电锁人，靠减速把对手拖进自己的节奏', passive:'时感 · 技能冷却 -10%', gem:true },
+  { id:'reaper', name:'死神',     tag:'钻石', color:'#7e64b0', hearts:4, weapon:'scythe',   spd:1.00, dashRed:0.30, dashCost:15, skill:'harvest',     skillCd:10.0, skillName:'收割',     cost:200,  desc:'四心近战，可穿墙移动，镰刀大扇形横扫', passive:'穿墙移动 · 镰刀命中回血 8%', gem:true },
+  { id:'titan',  name:'远古石像', tag:'钻石', color:'#96949c', hearts:7, weapon:'axe',      spd:0.93, dashRed:0.30, dashCost:15, skill:'quakestomp',  skillCd:10.5, skillName:'碎地',     cost:240,  desc:'七心巨斧，砸地就把人震开，慢但压得住场', passive:'石肤 · 受伤 -14%', dmgReduce:0.14, gem:true },
+  { id:'seraph', name:'星辉圣女', tag:'典藏', color:'#cedeff', hearts:5, weapon:'sermon',   spd:0.98, dashRed:0.30, dashCost:15, skill:'halo',        skillCd:15.0, skillName:'月华领域', cost:999,  desc:'五心典藏法仪，圣言唤来两名信徒', passive:'星辉庇护 · 受伤 -12%，施放月华后自身提速', dmgReduce:0.12, gem:true },
 ];
+
+// ---------- 角色帧图（与桌面版同一套三维渲染帧，8 帧行走 + 4~6 帧出手） ----------
+const SPR = { walk: {}, atk: {}, count: 0, ready: false };
+const SPR_ALIAS = { blade: 'knife' };
+const ATK_FRAMES = { knife: 6, reaper: 5, titan: 5, wukong: 5 };
+function sprKey(hero) { return SPR_ALIAS[hero.id] || hero.id; }
+function loadSprites() {
+  const ids = [];
+  HEROES.forEach(h => { const k = sprKey(h); if (ids.indexOf(k) < 0) ids.push(k); });
+  let pending = 0, done = 0;
+  const tick = () => { done++; SPR.count = done; if (done >= pending) SPR.ready = true; };
+  ids.forEach(id => {
+    SPR.walk[id] = [];
+    SPR.atk[id] = [];
+    for (let i = 0; i < 8; i++) {
+      const img = new Image(); img.src = 'sprites/w_' + id + '_' + i + '.png';
+      SPR.walk[id][i] = img; pending++; img.onload = tick; img.onerror = () => { SPR.walk[id][i] = null; tick(); };
+    }
+    const na = ATK_FRAMES[id] || 4;
+    for (let i = 0; i < na; i++) {
+      const img = new Image(); img.src = 'sprites/wa_' + id + '_' + i + '.png';
+      SPR.atk[id][i] = img; pending++; img.onload = tick; img.onerror = () => { SPR.atk[id][i] = null; tick(); };
+    }
+  });
+}
+loadSprites();
 
 // ---------- 升级卡池 ----------
 const CARDS = [
@@ -357,7 +404,8 @@ function spawnFighters(playerHeroId) {
   const p = makeFighter(hero, true, '你');
   G.player = p;
   G.fighters.push(p);
-  const others = HEROES.filter(h => h.id !== hero.id).slice();
+  const others = HEROES.filter(h => h.id !== hero.id);
+  for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = others[i]; others[i] = others[j]; others[j] = t; }
   // 补到 6 人
   while (others.length < 5) others.push(HEROES[Math.floor(Math.random() * HEROES.length)]);
   const names = ['阿岚', '青柠', '老K', '冬瓜茶', '十七', '夜半三点', 'Milo', 'Eric'];
@@ -368,7 +416,8 @@ function spawnFighters(playerHeroId) {
   G.bullets = []; G.pickups = []; G.fx = []; G.killFeed = [];
   for (let i = 0; i < 34; i++) { const s = randomFreeSpot(12); G.pickups.push({ kind: 'exp', x: s.x, y: s.y, r: 11, ph: rand(0, 6.28) }); }
   for (let i = 0; i < 6; i++) { const s = randomFreeSpot(12); G.pickups.push({ kind: 'heart', x: s.x, y: s.y, r: 13, ph: rand(0, 6.28) }); }
-  for (const f of G.fighters) { f.x = f.isPlayer ? WORLD_W / 2 : f.x; }
+  const pStart = randomFreeSpot(34);
+  G.player.x = pStart.x; G.player.y = pStart.y;
   // 出生点按圆周均分，避免开局挤成一团
   const cx = WORLD_W / 2, cy = WORLD_H / 2;
   let idx = 0;
@@ -437,6 +486,7 @@ function addFx(o) {
 // ---------- 射击 ----------
 function fireWeapon(f, angle, isSkill) {
   const w = f.weapon;
+  f.atkAnim = 0.3;
   const dmgBase = w.dmg * (1 + f.mods.dmg) * (isSkill ? 1 : 1);
   const crit = Math.random() < f.mods.crit ? 2 : 1;
   const bspd = 1 + f.mods.bspd;
@@ -569,6 +619,142 @@ function useSkill(f, angle) {
       Sound.shoot('blade');
       break;
     }
+    case 'rain': {
+      for (let i = 0; i < 7; i++) {
+        setTimeout(() => {
+          if (!f.alive || G.state !== 'play') return;
+          const off = rand(0, 6.28), d = rand(0, 56);
+          const tx = clamp(f.x + Math.cos(angle) * 190 + Math.cos(off) * d, 20, WORLD_W - 20);
+          const ty = clamp(f.y + Math.sin(angle) * 190 + Math.sin(off) * d, 20, WORLD_H - 20);
+          addFx({ type: 'ring', x: tx, y: ty, r: 64, life: 0.35, color: '#8fe8c6' });
+          for (const e of G.fighters) {
+            if (e === f || !e.alive) continue;
+            if (dist2(e.x, e.y, tx, ty) < 64 * 64) damage(e, 13 * (1 + f.mods.dmg), f);
+          }
+        }, i * 110);
+      }
+      Sound.shoot('bow');
+      break;
+    }
+    case 'blizzard': {
+      addFx({ type: 'ring', x: f.x, y: f.y, r: 330, life: 0.65, color: '#bfe9ff' });
+      for (const e of G.fighters) {
+        if (e === f || !e.alive) continue;
+        if (dist2(e.x, e.y, f.x, f.y) < 330 * 330) {
+          damage(e, 26 * (1 + f.mods.dmg), f);
+          e.slowT = 3.8; e.slowMul = 0.28;
+          e.dotT = 3; e.dotDps = 14; e.dotFrom = f;
+        }
+      }
+      f.buffT = 2.2; f.buffMul = 1.3;
+      f.hp = Math.min(f.maxHp, f.hp + 20);
+      Sound.shoot('fireball');
+      break;
+    }
+    case 'gascloud': {
+      const tx = clamp(f.x + Math.cos(angle) * 200, 20, WORLD_W - 20);
+      const ty = clamp(f.y + Math.sin(angle) * 200, 20, WORLD_H - 20);
+      addFx({ type: 'ring', x: tx, y: ty, r: 250, life: 1.3, color: '#bfe07a' });
+      for (const e of G.fighters) {
+        if (e === f || !e.alive) continue;
+        if (dist2(e.x, e.y, tx, ty) < 250 * 250) {
+          damage(e, 11 * (1 + f.mods.dmg), f);
+          e.dotT = 4.2; e.dotDps = 12; e.dotFrom = f;
+          e.slowT = 2; e.slowMul = 0.72;
+        }
+      }
+      break;
+    }
+    case 'grenade5': {
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          if (!f.alive || G.state !== 'play') return;
+          const a = angle + rand(-0.33, 0.33);
+          G.bullets.push({ x: f.x, y: f.y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, r: 6, dmg: 20 * (1 + f.mods.dmg), owner: f, life: 0.85, aoe: 112, color: '#8d8f96', kind: 'proj' });
+        }, i * 140);
+      }
+      break;
+    }
+    case 'smoke': {
+      addFx({ type: 'ring', x: f.x, y: f.y, r: 130, life: 0.7, color: '#9aa3b2' });
+      f.invuln = Math.max(f.invuln, 1.4);
+      f.buffT = 2.4; f.buffMul = 1.45;
+      break;
+    }
+    case 'minefield': {
+      [74, 112, 150].forEach(d => {
+        G.bullets.push({ x: f.x + Math.cos(angle) * d, y: f.y + Math.sin(angle) * d, vx: Math.cos(angle) * 60, vy: Math.sin(angle) * 60, r: 5, dmg: 32 * (1 + f.mods.dmg), owner: f, life: 0.55, aoe: 104, color: '#c8965a', kind: 'proj' });
+      });
+      break;
+    }
+    case 'sweep': {
+      addFx({ type: 'ring', x: f.x, y: f.y, r: 214, life: 0.4, color: '#f0ba50' });
+      addFx({ type: 'slash', x: f.x, y: f.y, a: angle, life: 0.3, color: '#f0ba50' });
+      for (const e of G.fighters) {
+        if (e === f || !e.alive) continue;
+        if (dist2(e.x, e.y, f.x, f.y) < 214 * 214) {
+          damage(e, 34 * (1 + f.mods.dmg), f);
+          const a = Math.atan2(e.y - f.y, e.x - f.x);
+          e.x = clamp(e.x + Math.cos(a) * 90, 30, WORLD_W - 30);
+          e.y = clamp(e.y + Math.sin(a) * 90, 30, WORLD_H - 30);
+          e.slowT = 1.2; e.slowMul = 0.55;
+        }
+      }
+      f.buffT = 1.2; f.buffMul = 1.25;
+      Sound.shoot('blade');
+      break;
+    }
+    case 'slowtime': {
+      addFx({ type: 'ring', x: f.x, y: f.y, r: 900, life: 0.9, color: '#7ed6d6' });
+      for (const e of G.fighters) {
+        if (e === f || !e.alive) continue;
+        e.slowT = 2.6; e.slowMul = 0.3;
+        damage(e, 12 * (1 + f.mods.dmg), f);
+      }
+      f.buffT = 2.6; f.buffMul = 1.35;
+      break;
+    }
+    case 'harvest': {
+      addFx({ type: 'ring', x: f.x, y: f.y, r: 196, life: 0.4, color: '#b49ae0' });
+      let hits = 0;
+      for (const e of G.fighters) {
+        if (e === f || !e.alive) continue;
+        if (dist2(e.x, e.y, f.x, f.y) < 196 * 196) { damage(e, 22 * (1 + f.mods.dmg), f); hits++; }
+      }
+      f.hp = Math.min(f.maxHp, f.hp + hits * 8);
+      Sound.shoot('blade');
+      break;
+    }
+    case 'quakestomp': {
+      addFx({ type: 'ring', x: f.x, y: f.y, r: 320, life: 0.55, color: '#c8c6d0' });
+      G.shake = Math.max(G.shake, 10);
+      for (const e of G.fighters) {
+        if (e === f || !e.alive) continue;
+        if (dist2(e.x, e.y, f.x, f.y) < 320 * 320) {
+          damage(e, 36 * (1 + f.mods.dmg), f);
+          const a = Math.atan2(e.y - f.y, e.x - f.x);
+          e.x = clamp(e.x + Math.cos(a) * 120, 30, WORLD_W - 30);
+          e.y = clamp(e.y + Math.sin(a) * 120, 30, WORLD_H - 30);
+          e.slowT = 2; e.slowMul = 0.48;
+        }
+      }
+      f.buffT = 1.2; f.buffMul = 1.25;
+      break;
+    }
+    case 'halo': {
+      addFx({ type: 'ring', x: f.x, y: f.y, r: 210, life: 0.95, color: '#e8f0ff' });
+      for (const e of G.fighters) {
+        if (e === f || !e.alive) continue;
+        if (dist2(e.x, e.y, f.x, f.y) < 210 * 210) {
+          damage(e, 16 * (1 + f.mods.dmg), f);
+          e.slowT = 2.4; e.slowMul = 0.58;
+          e.dotT = 2.8; e.dotDps = 8; e.dotFrom = f;
+        }
+      }
+      f.hp = Math.min(f.maxHp, f.hp + f.maxHp * 0.1);
+      f.buffT = 2.8; f.buffMul = 1.18;
+      break;
+    }
   }
 }
 
@@ -683,6 +869,13 @@ function updateFighter(f, dt) {
   f.hitFlash = Math.max(0, f.hitFlash - dt);
   f.muzzle = Math.max(0, f.muzzle - dt);
   if (f.slowT) f.slowT = Math.max(0, f.slowT - dt);
+  if (f.atkAnim) f.atkAnim = Math.max(0, f.atkAnim - dt);
+  if (f.buffT) f.buffT = Math.max(0, f.buffT - dt);
+  if (f.dotT && f.dotT > 0) {
+    f.dotT -= dt;
+    f.hp -= (f.dotDps || 0) * dt;
+    if (f.hp <= 0) killFighter(f, f.dotFrom || null);
+  }
 
   if (!f.alive) {
     f.respawnT -= dt;
@@ -755,7 +948,8 @@ function updatePlayer(f, dt) {
 
   // 翻滚
   let speedMul = 1 + f.mods.move;
-  if (f.slowT) speedMul *= 0.55;
+  if (f.slowT) speedMul *= (f.slowMul || 0.55);
+  if (f.buffT > 0) speedMul *= (f.buffMul || 1.3);
   if (f.dashT > 0) {
     f.dashT -= dt;
     f.x += Math.cos(f.dashDir) * 520 * dt;
@@ -909,7 +1103,7 @@ function updateAI(f, dt) {
 
   const l = Math.hypot(mx, my) || 1;
   mx /= l; my /= l;
-  const speedMul = (1 + f.mods.move) * (f.slowT ? 0.55 : 1);
+  const speedMul = (1 + f.mods.move) * (f.slowT ? (f.slowMul || 0.55) : 1) * (f.buffT > 0 ? (f.buffMul || 1.3) : 1);
   if (f.dashT > 0) {
     f.dashT -= dt;
     f.x += Math.cos(f.dashDir) * 520 * dt;
@@ -1108,13 +1302,23 @@ function draw() {
   if (pl && pl.alive) {
     let covered = false;
     for (const o of G.obstacles) {
-      if (pl.x > o.x - 6 && pl.x < o.x + o.w + 6 && pl.y > o.y && pl.y < o.y + o.h + 10) { covered = true; break; }
+      if (pl.x > o.x - 6 && pl.x < o.x + o.w + 6 && pl.y + 20 > o.y && pl.y + 20 < o.y + o.h) { covered = true; break; }
     }
     if (covered) {
+      const fr = pickSpriteFrame(pl);
       ctx.save();
-      ctx.globalAlpha = 0.32;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.ellipse(pl.x, pl.y + 4, 20, 30, 0, 0, 6.28); ctx.fill();
+      if (fr) {
+        const big2 = (pl.hero.id === 'titan' || pl.hero.id === 'jugg');
+        const H2 = big2 ? 86 : 78;
+        const W2b = H2 * fr.naturalWidth / fr.naturalHeight;
+        ctx.globalAlpha = 0.42;
+        if (Math.cos(pl.aim) < -0.04) { ctx.translate(pl.x, 0); ctx.scale(-1, 1); ctx.translate(-pl.x, 0); }
+        ctx.drawImage(fr, pl.x - W2b / 2, pl.y + 28 - H2, W2b, H2);
+      } else {
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(pl.x, pl.y + 4, 20, 30, 0, 0, 6.28); ctx.fill();
+      }
       ctx.globalAlpha = 0.5;
       ctx.strokeStyle = '#e8694f';
       ctx.lineWidth = 2;
@@ -1419,6 +1623,36 @@ function drawFx() {
   }
 }
 
+function pickSpriteFrame(f) {
+  const key = sprKey(f.hero);
+  const atk = SPR.atk[key], walk = SPR.walk[key];
+  const ok = a => a && a.complete && a.naturalWidth > 0;
+  if ((f.atkAnim || 0) > 0 && atk && atk.length) {
+    const na = atk.length;
+    let idx = clamp(Math.floor((1 - f.atkAnim / 0.3) * na), 0, na - 1);
+    if (ok(atk[idx])) return atk[idx];
+    for (let i = idx; i >= 0; i--) if (ok(atk[i])) return atk[i];
+  }
+  if (!walk || !walk.length) return null;
+  const moving = Math.hypot(f.vx || 0, f.vy || 0) > 12;
+  const idx = moving ? (Math.floor(f.walkT * 0.42) % 8) : 0;
+  if (ok(walk[idx])) return walk[idx];
+  for (let i = 0; i < 8; i++) if (ok(walk[i])) return walk[i];
+  return null;
+}
+
+function drawSpriteFrame(f, img) {
+  const big = (f.hero.id === 'titan' || f.hero.id === 'jugg');
+  const H = big ? 86 : 78;
+  const W = H * img.naturalWidth / img.naturalHeight;
+  const flip = Math.cos(f.aim) < -0.04;
+  ctx.save();
+  if (flip) ctx.scale(-1, 1);
+  if (f.hitFlash > 0) ctx.globalAlpha = 0.55;
+  ctx.drawImage(img, -W / 2, 28 - H, W, H);
+  ctx.restore();
+}
+
 function drawFighter(f) {
   if (!f.alive) {
     // 复活进度
@@ -1448,6 +1682,10 @@ function drawFighter(f) {
   ctx.translate(f.x, y);
   ctx.scale(S, S);
 
+  const sprFrame = pickSpriteFrame(f);
+  if (sprFrame) {
+    drawSpriteFrame(f, sprFrame);
+  } else {
   const dark = 'rgba(58,46,36,0.55)';
   ctx.lineJoin = 'round';
   const walking = Math.hypot(f.vx || 0, f.vy || 0) > 12;
@@ -1605,6 +1843,7 @@ function drawFighter(f) {
     ctx.beginPath(); ctx.arc(-3.6 + ex, -15 + ey, 1.4, 0, 6.28); ctx.fill();
     ctx.beginPath(); ctx.arc(3.6 + ex, -15 + ey, 1.4, 0, 6.28); ctx.fill();
   }
+  }
 
   ctx.restore();
 
@@ -1612,11 +1851,11 @@ function drawFighter(f) {
   ctx.font = '600 13px "Microsoft YaHei", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillStyle = f.isPlayer ? '#c14a25' : 'rgba(70,58,46,0.82)';
-  ctx.fillText(f.name, f.x, f.y - 52);
+  ctx.fillText(f.name, f.x, f.y - 78);
 
   // 血条
   const w = 46, h = 5.5;
-  const bx = f.x - w / 2, by = f.y - 46;
+  const bx = f.x - w / 2, by = f.y - 72;
   ctx.fillStyle = 'rgba(60,50,40,0.2)';
   roundRect(bx, by, w, h, 3); ctx.fill();
   const ratio = clamp(f.hp / f.maxHp, 0, 1);
@@ -1937,7 +2176,7 @@ function boot() {
     const b = document.createElement('button');
     b.className = 'hero' + (i === 0 ? ' on' : '');
     b.dataset.id = h.id;
-    b.innerHTML = `<span class="dot" style="background:${h.color}"></span><span class="hn">${h.name}</span><span class="hw">${WEAPONS[h.weapon].name}</span>`;
+    b.innerHTML = `<img class="av" src="portraits/${h.id}.png" alt=""><span class="hn">${h.name}</span><span class="hw">${WEAPONS[h.weapon].name}</span>`;
     b.onclick = () => {
       document.querySelectorAll('.hero').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
