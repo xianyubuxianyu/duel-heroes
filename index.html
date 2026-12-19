@@ -112,6 +112,7 @@
   }
   #btnDash { right: 26px; bottom: 26px; width: 84px; height: 84px; }
   #btnSkill { right: 118px; bottom: 44px; width: 64px; height: 64px; background: rgba(217,84,45,.72); }
+  #btnPause { right: 14px; top: 14px; width: 52px; height: 52px; font-size: 12px; }
   #touchUI button:active { transform: scale(.94); }
 
   /* ---------- 小窗口紧凑模式（4399 的 800×600、手机横屏等） ---------- */
@@ -186,6 +187,7 @@
     <div id="touchUI">
       <button id="btnDash">翻滚</button>
       <button id="btnSkill">技能</button>
+      <button id="btnPause">暂停</button>
     </div>
 
     <!-- 主菜单 -->
@@ -230,7 +232,7 @@
     <div id="pause" class="layer">
       <div class="panel">
         <h2>暂停</h2>
-        <div class="sub">按 Esc 继续</div>
+        <div class="sub">点「继续游戏」回到战斗</div>
         <div class="btns">
           <button id="resumeBtn" class="ghost">继续游戏</button>
           <button id="sndBtn2" class="ghost">声音：开</button>
@@ -258,7 +260,7 @@
   /* 静态资源优先走国内可直连的 CDN，失败自动回退到本站相对路径 */
   (function () {
     var CDN = (location.hostname.indexOf('github.io') >= 0)
-      ? 'https://gcore.jsdelivr.net/gh/xianyubuxianyu/duel-heroes@f86df286ba600471820e2fafb90aa4b2bad7f9c0/'
+      ? 'https://gcore.jsdelivr.net/gh/xianyubuxianyu/duel-heroes@23a4f71ead06dd51990777b80e445586f888cf09/'
       : '';
     window.__ASSET_BASE__ = (location.hostname.indexOf('github.io') >= 0)
       ? 'https://gcore.jsdelivr.net/gh/xianyubuxianyu/duel-heroes@main/'
