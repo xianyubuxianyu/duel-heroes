@@ -49,6 +49,33 @@ function detectTouch() {
 let IS_TOUCH = (/[?&]touch/.test(location.search)) ? true : (window.matchMedia
   ? window.matchMedia('(pointer: coarse)').matches
   : ((('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0) && window.innerWidth < 900));
+
+// ---------- 键位：和电脑版同一套默认，玩家可自己改 ----------
+const KD_DEF = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', skill: 'KeyE', dash: 'Space' };
+const KD_STORE = 'dh_keys_v1';
+let KEYMAP = Object.assign({}, KD_DEF);
+try {
+  const raw = localStorage.getItem(KD_STORE);
+  if (raw) {
+    const j = JSON.parse(raw);
+    Object.keys(KD_DEF).forEach(k => { if (j && typeof j[k] === 'string') KEYMAP[k] = j[k]; });
+  }
+} catch (e) { /* 忽略 */ }
+function saveKeys() {
+  try { localStorage.setItem(KD_STORE, JSON.stringify(KEYMAP)); } catch (e) { /* 忽略 */ }
+}
+function keyLabel(code) {
+  if (!code) return '—';
+  if (code.indexOf('Key') === 0) return code.slice(3);
+  if (code.indexOf('Digit') === 0) return code.slice(5);
+  const m = {
+    Space: '空格', ArrowUp: '↑', ArrowLeft: '←', ArrowRight: '→', ArrowDown: '↓',
+    ShiftLeft: '左Shift', ShiftRight: '右Shift', ControlLeft: '左Ctrl', ControlRight: '右Ctrl',
+    Escape: 'Esc', Tab: 'Tab', Enter: '回车', Backspace: '退格', CapsLock: '大写锁定'
+  };
+  return m[code] || code.replace(/Left|Right$/, '');
+}
+function keyAct(a) { return !!G.keys[KEYMAP[a]]; }
 window.addEventListener('error', ev => {
   if (DEBUG) document.title = 'ERR|' + ev.message + '|' + (ev.lineno || '');
 });
@@ -96,6 +123,16 @@ function saveProfile(p) {
   try { localStorage.setItem(PROF_KEY, JSON.stringify(p)); } catch (e) { /* 忽略 */ }
 }
 let PROFILE = loadProfile();
+
+// ---------- 自定义头像（玩家上传，存 dataURL 进档案） ----------
+const AVATAR_IMG = new Image();
+let AVATAR_READY = false;
+function applyAvatar() {
+  if (!PROFILE.avatar) { AVATAR_READY = false; return; }
+  AVATAR_IMG.onload = function () { AVATAR_READY = true; try { renderAccount(); } catch (e) { /* 忽略 */ } };
+  AVATAR_IMG.onerror = function () { AVATAR_READY = false; PROFILE.avatar = ''; };
+  AVATAR_IMG.src = PROFILE.avatar;
+}
 function expNeed(lv) { return 60 + lv * 45; }
 function addProfileExp(n) {
   PROFILE.exp += n;
@@ -108,7 +145,16 @@ function renderAccount() {
   if (av) {
     const g = av.getContext('2d');
     g.clearRect(0, 0, av.width, av.height);
-    const hd = HERO_ART[pickedHero];
+    const useCustom = !!(AVATAR_READY && AVATAR_IMG.naturalWidth);
+    if (useCustom) {
+      g.save();
+      g.beginPath(); g.arc(av.width / 2, av.height / 2, av.width / 2, 0, 6.28); g.clip();
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(AVATAR_IMG, 0, 0, av.width, av.height);
+      g.restore();
+    }
+    const hd = useCustom ? null : HERO_ART[pickedHero];
     if (hd && hd.complete && hd.naturalWidth) {
       g.imageSmoothingEnabled = true;
       g.imageSmoothingQuality = 'high';
@@ -118,7 +164,7 @@ function renderAccount() {
       g.beginPath(); g.arc(av.width / 2, av.height / 2, av.width / 2, 0, 6.28); g.clip();
       g.drawImage(hd, (hd.naturalWidth - sw2) / 2, 0, sw2, sh2, 0, 0, av.width, av.height);
       g.restore();
-    } else if (SPR.ready) {
+    } else if (!useCustom && SPR.ready) {
       const h = HEROES.find(x => x.id === pickedHero) || HEROES[0];
       const box = ATLAS.frames['av_' + sprKey(h)];
       if (box) {
@@ -1034,11 +1080,13 @@ function useSkill(f, angle) {
 
 // ---------- 输入 ----------
 window.addEventListener('keydown', e => {
-  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', KEYMAP.skill, KEYMAP.dash].includes(e.code)) e.preventDefault();
   G.keys[e.code] = true;
   if (e.code === 'Escape' || e.code === 'Tab' || e.code === 'KeyP') togglePause();
   if (e.code === 'KeyM') { const m = Sound.toggle(); document.getElementById('muteHint').style.display = m ? 'block' : 'none'; }
-  if (e.code === 'KeyE' && G.state === 'play' && !G.choosing) useSkill(G.player, G.player.aim);
+  if (e.code === KEYMAP.skill && G.state === 'play' && !G.choosing) useSkill(G.player, G.player.aim);
+  // 键盘翻滚：以前只接了触屏按钮，按空格其实没反应
+  if (e.code === KEYMAP.dash && !e.repeat && G.state === 'play' && !G.choosing) G.rollReq = true;
   if (G.choosing) {
     if (e.code === 'Digit1') pickCard(0);
     if (e.code === 'Digit2') pickCard(1);
@@ -1402,10 +1450,10 @@ function updatePlayer(f, dt) {
   let mx = G.joy.x, my = G.joy.y;
 
   // 外接键盘照样能玩
-  if (G.keys['KeyA'] || G.keys['ArrowLeft']) mx -= 1;
-  if (G.keys['KeyD'] || G.keys['ArrowRight']) mx += 1;
-  if (G.keys['KeyW'] || G.keys['ArrowUp']) my -= 1;
-  if (G.keys['KeyS'] || G.keys['ArrowDown']) my += 1;
+  if (keyAct('left') || G.keys['ArrowLeft']) mx -= 1;
+  if (keyAct('right') || G.keys['ArrowRight']) mx += 1;
+  if (keyAct('up') || G.keys['ArrowUp']) my -= 1;
+  if (keyAct('down') || G.keys['ArrowDown']) my += 1;
 
   // 自动瞄准：锁定最近的活着的对手，带一点提前量
   if (G.autoAim) {
@@ -2732,7 +2780,7 @@ function drawHUD() {
   ctx.textAlign = 'left';
   ctx.font = '600 11.5px "Microsoft YaHei", sans-serif';
   ctx.fillStyle = cd > 0 ? '#a4917a' : '#c14a25';
-  ctx.fillText('E · ' + p.hero.skillName + (cd > 0 ? '  ' + cd.toFixed(1) + 's' : '  就绪'), bx, PY + 55);
+  ctx.fillText(keyLabel(KEYMAP.skill) + ' · ' + p.hero.skillName + (cd > 0 ? '  ' + cd.toFixed(1) + 's' : '  就绪'), bx, PY + 55);
   const cw = bw, cdR = cd > 0 ? (1 - cd / Math.max(0.01, p.hero.skillCd)) : 1;
   ctx.fillStyle = 'rgba(70,58,46,0.10)';
   roundRect(bx, PY + 59, cw, 6, 3); ctx.fill();
@@ -2845,7 +2893,9 @@ function drawHUD() {
     ctx.textAlign = 'center';
     const hintTxt = MOBILE
       ? '左下摇杆移动 · 右下按住攻击 · 翻滚 / 技能 · 右上暂停'
-      : 'WASD 移动 · 鼠标瞄准 · 左键开火 · 右键或 E 技能 · 空格翻滚 · Esc 暂停';
+      : (keyLabel(KEYMAP.up) + keyLabel(KEYMAP.left) + keyLabel(KEYMAP.down) + keyLabel(KEYMAP.right)
+        + ' 移动 · 鼠标瞄准 · 左键开火 · 右键或 ' + keyLabel(KEYMAP.skill) + ' 技能 · '
+        + keyLabel(KEYMAP.dash) + (KEYMAP.dash === 'Space' ? '' : ' ') + '翻滚 · Esc 暂停');
     ctx.font = '12px "Microsoft YaHei", sans-serif';
     const hintW = ctx.measureText(hintTxt).width;
     ctx.globalAlpha = hintFade * 0.8;
@@ -3231,7 +3281,7 @@ function renderHeroPanel() {
   set('heroName', h.name);
   set('heroTag', h.tag || '初始');
   set('heroDesc', h.desc || '');
-  set('heroSkillName', 'E · ' + (h.skillName || '技能') + '　冷却 ' + (h.skillCd || 0) + ' 秒');
+  set('heroSkillName', keyLabel(KEYMAP.skill) + ' · ' + (h.skillName || '技能') + '　冷却 ' + (h.skillCd || 0) + ' 秒');
   set('heroSkillDesc', h.passive || '');
   const hpN = Math.max(1, Math.min(5, h.hearts || 3));
   const spdN = h.spd >= 1.05 ? 5 : (h.spd >= 1.02 ? 4 : 3);
@@ -3312,6 +3362,10 @@ function boot() {
 
   // 触屏 / 键鼠：自动判断 + 玩家可手动锁定
   applyControlUI();
+  setupKeys();
+  setupAvatar();
+  applyAvatar();
+  setupChangelog();
   // ?mode=xx 时开局直接进对应模式，省一次点选
   if (/[?&]mode=[a-z0-9]+/.test(location.search)) {
     setTimeout(() => { try { Sound.init(); startMatch(pickedHero); } catch (e) { /* 忽略 */ } }, 260);
@@ -3324,6 +3378,293 @@ function boot() {
       applyControlUI();
     };
   }
+
+// 键位设置面板：菜单里点"键位设置"，逐项按键改绑
+function setupKeys() {
+  if (IS_TOUCH) return;                       // 触屏用摇杆，不需要改键
+  if (document.getElementById('keysBtn')) return;
+  const menu = document.getElementById('menu');
+  if (!menu) return;
+  const ctl = document.getElementById('ctlBtn');
+  const btn = document.createElement('button');
+  btn.id = 'keysBtn';
+  btn.textContent = '键位设置';
+  btn.style.cssText = 'margin-top:10px;height:40px;padding:0 18px;border:1px solid #e6d5bd;border-radius:12px;'
+    + 'background:#fffaf2;color:#5b4630;font-size:14px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif;';
+  if (ctl && ctl.parentNode) ctl.parentNode.insertBefore(btn, ctl.nextSibling);
+  else menu.appendChild(btn);
+
+  const layer = document.createElement('div');
+  layer.style.cssText = 'position:fixed;inset:0;display:none;align-items:center;justify-content:center;'
+    + 'background:rgba(36,28,22,.55);z-index:70;';
+  const box = document.createElement('div');
+  box.style.cssText = 'width:min(420px,86vw);max-height:86vh;overflow:auto;background:#fff8ef;border-radius:18px;'
+    + 'padding:18px 18px 14px;box-shadow:0 18px 50px rgba(60,40,20,.35);font-family:"Microsoft YaHei",sans-serif;';
+  box.innerHTML = '<div style="font-size:17px;font-weight:bold;color:#4a3728;">键位设置</div>'
+    + '<div style="font-size:12px;color:#8b7561;margin:4px 0 12px;">点右边按钮，再按你想用的键。按 Esc 取消这一次修改。</div>'
+    + '<div id="keysRows"></div>'
+    + '<div style="display:flex;gap:10px;margin-top:14px;">'
+    + '<button id="keysReset" style="flex:1;height:38px;border:0;border-radius:10px;background:#efe3d2;color:#5a4632;font-size:14px;cursor:pointer;">恢复默认</button>'
+    + '<button id="keysDone" style="flex:1;height:38px;border:0;border-radius:10px;background:#e8a33c;color:#fff;font-size:14px;cursor:pointer;">完成</button>'
+    + '</div>';
+  layer.appendChild(box);
+  document.body.appendChild(layer);
+
+  const rows = box.querySelector('#keysRows');
+  const ROWDEF = [['up', '前进'], ['down', '后退'], ['left', '左移'], ['right', '右移'], ['skill', '技能'], ['dash', '翻滚']];
+  let listening = null;
+  function refresh() {
+    rows.innerHTML = '';
+    ROWDEF.forEach(function (pair) {
+      const a = pair[0], name = pair[1];
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:10px;margin:8px 0;';
+      const lb = document.createElement('div');
+      lb.textContent = name;
+      lb.style.cssText = 'flex:1;font-size:14px;color:#6b5644;';
+      const kb = document.createElement('button');
+      kb.textContent = (listening === a) ? '按下新按键…' : keyLabel(KEYMAP[a]);
+      kb.style.cssText = 'min-width:104px;height:34px;border:1px solid #e3d3bd;border-radius:9px;background:#fff;'
+        + 'color:#46342a;font-size:14px;cursor:pointer;';
+      kb.onclick = function () { listening = a; refresh(); };
+      row.appendChild(lb);
+      row.appendChild(kb);
+      rows.appendChild(row);
+    });
+  }
+  refresh();
+
+  // 捕获阶段先截住：改键时不要让按键同时触发技能/暂停
+  window.addEventListener('keydown', function (e) {
+    if (!listening) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.code === 'Escape') { listening = null; refresh(); return; }
+    const act = listening;
+    listening = null;
+    // 同一个键被两个动作占了时，把原来那个退回默认，避免一键两用
+    Object.keys(KD_DEF).forEach(function (k) {
+      if (k !== act && KEYMAP[k] === e.code) KEYMAP[k] = KD_DEF[k];
+    });
+    KEYMAP[act] = e.code;
+    saveKeys();
+    refresh();
+  }, true);
+
+  box.querySelector('#keysDone').onclick = function () { listening = null; layer.style.display = 'none'; };
+  box.querySelector('#keysReset').onclick = function () {
+    KEYMAP = Object.assign({}, KD_DEF);
+    saveKeys();
+    refresh();
+  };
+  btn.onclick = function () { layer.style.display = 'flex'; refresh(); };
+}
+
+
+// 换头像：选图 -> 拖动 + 缩放取景 -> 存进档案，主界面和局内一起换
+function setupAvatar() {
+  if (document.getElementById('avaBtn')) return;
+  const menu = document.getElementById('menu');
+  if (!menu) return;
+  const ctl = document.getElementById('ctlBtn');
+  const btn = document.createElement('button');
+  btn.id = 'avaBtn';
+  btn.textContent = '换头像';
+  btn.style.cssText = 'margin-top:10px;height:40px;padding:0 18px;border:1px solid #e6d5bd;border-radius:12px;'
+    + 'background:#fffaf2;color:#5b4630;font-size:14px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif;';
+  if (ctl && ctl.parentNode) ctl.parentNode.insertBefore(btn, ctl.nextSibling);
+  else menu.appendChild(btn);
+
+  const file = document.createElement('input');
+  file.type = 'file';
+  file.accept = 'image/*';
+  file.style.display = 'none';
+  document.body.appendChild(file);
+
+  const layer = document.createElement('div');
+  layer.style.cssText = 'position:fixed;inset:0;display:none;align-items:center;justify-content:center;'
+    + 'background:rgba(36,28,22,.55);z-index:72;';
+  const box = document.createElement('div');
+  box.style.cssText = 'width:min(360px,88vw);background:#fff8ef;border-radius:18px;padding:16px 16px 14px;'
+    + 'box-shadow:0 18px 50px rgba(60,40,20,.35);font-family:"Microsoft YaHei",sans-serif;text-align:center;';
+  box.innerHTML = '<div style="font-size:17px;font-weight:bold;color:#4a3728;">换头像</div>'
+    + '<div style="font-size:12px;color:#8b7561;margin:4px 0 10px;">拖动调整位置，拉滑块缩放，圆框里就是最终效果。</div>'
+    + '<canvas id="avaCv" width="240" height="240" style="width:240px;height:240px;border-radius:50%;'
+    + 'touch-action:none;cursor:grab;background:#3a2b22;"></canvas>'
+    + '<div style="margin:12px 2px 0;"><input id="avaZoom" type="range" min="100" max="320" value="100" style="width:100%;"></div>'
+    + '<div style="display:flex;gap:10px;margin-top:14px;">'
+    + '<button id="avaCancel" style="flex:1;height:38px;border:0;border-radius:10px;background:#efe3d2;color:#5a4632;font-size:14px;cursor:pointer;">取消</button>'
+    + '<button id="avaPick" style="flex:1;height:38px;border:0;border-radius:10px;background:#efe3d2;color:#5a4632;font-size:14px;cursor:pointer;">选图</button>'
+    + '<button id="avaSave" style="flex:1;height:38px;border:0;border-radius:10px;background:#e8a33c;color:#fff;font-size:14px;cursor:pointer;">保存</button>'
+    + '</div>';
+  layer.appendChild(box);
+  document.body.appendChild(layer);
+
+  const cvEl = box.querySelector('#avaCv');
+  const zoom = box.querySelector('#avaZoom');
+  const SIZE = 240;
+  let img = null, baseS = 1, zoomS = 1, ox = 0, oy = 0;
+
+  function draw() {
+    const g = cvEl.getContext('2d');
+    g.clearRect(0, 0, SIZE, SIZE);
+    g.save();
+    g.beginPath(); g.arc(SIZE / 2, SIZE / 2, SIZE / 2, 0, 6.28); g.clip();
+    g.fillStyle = '#3a2b22';
+    g.fillRect(0, 0, SIZE, SIZE);
+    if (img) {
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, ox, oy, img.naturalWidth * baseS * zoomS, img.naturalHeight * baseS * zoomS);
+    }
+    g.restore();
+    g.strokeStyle = '#e8a33c';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(SIZE / 2, SIZE / 2, SIZE / 2 - 1, 0, 6.28); g.stroke();
+  }
+
+  function fit() {
+    if (!img) return;
+    baseS = Math.max(SIZE / img.naturalWidth, SIZE / img.naturalHeight);
+    zoomS = 1;
+    zoom.value = 100;
+    ox = (SIZE - img.naturalWidth * baseS) / 2;
+    oy = (SIZE - img.naturalHeight * baseS) / 2;
+    draw();
+  }
+
+  let drag = null;
+  cvEl.addEventListener('pointerdown', function (e) {
+    if (!img) return;
+    e.preventDefault();
+    cvEl.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy };
+    cvEl.style.cursor = 'grabbing';
+  });
+  cvEl.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    e.preventDefault();
+    const r = cvEl.getBoundingClientRect();
+    const k = SIZE / (r.width || SIZE);
+    ox = drag.ox + (e.clientX - drag.x) * k;
+    oy = drag.oy + (e.clientY - drag.y) * k;
+    draw();
+  });
+  const drop = function () { drag = null; cvEl.style.cursor = 'grab'; };
+  cvEl.addEventListener('pointerup', drop);
+  cvEl.addEventListener('pointercancel', drop);
+
+  zoom.addEventListener('input', function () {
+    zoomS = parseInt(zoom.value, 10) / 100;
+    // 缩放围绕圆心，避免图跑飞
+    const cx = SIZE / 2, cy = SIZE / 2;
+    ox = cx - (cx - ox) * (zoomS / (zoom._prev || 1));
+    oy = cy - (cy - oy) * (zoomS / (zoom._prev || 1));
+    zoom._prev = zoomS;
+    draw();
+  });
+
+  box.querySelector('#avaPick').onclick = function () { file.click(); };
+  file.onchange = function () {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = function () {
+      const im = new Image();
+      im.onload = function () { img = im; zoom._prev = 1; fit(); };
+      im.src = String(rd.result);
+    };
+    rd.readAsDataURL(f);
+    file.value = '';
+  };
+
+  box.querySelector('#avaCancel').onclick = function () { layer.style.display = 'none'; };
+  box.querySelector('#avaSave').onclick = function () {
+    if (!img) { box.querySelector('#avaPick').click(); return; }
+    const out = document.createElement('canvas');
+    out.width = 192; out.height = 192;
+    const og = out.getContext('2d');
+    og.fillStyle = '#3a2b22';
+    og.fillRect(0, 0, 192, 192);
+    og.drawImage(cvEl, 0, 0, SIZE, SIZE, 0, 0, 192, 192);
+    PROFILE.avatar = out.toDataURL('image/jpeg', 0.9);
+    saveProfile(PROFILE);
+    applyAvatar();
+    layer.style.display = 'none';
+  };
+
+  btn.onclick = function () {
+    zoom._prev = 1;
+    if (!img && PROFILE.avatar) {
+      const im = new Image();
+      im.onload = function () { img = im; fit(); };
+      im.src = PROFILE.avatar;
+    } else {
+      draw();
+    }
+    layer.style.display = 'flex';
+  };
+}
+
+
+function setupChangelog() {
+// 更新记录：和电脑版的"版本记录"面板对齐，玩家能看见每次改了什么
+const LOG_ITEMS = [
+  ['v2.9', '网页版和手机版换成同一套引擎', [
+    '补齐六个模式：新手引导三档、限时死斗、3v3 推塔、娱乐模式、狂潮混战、极速乱斗',
+    '局内角色改用高清帧图集，一张图切所有动作，不再是一格一格的低像素贴图',
+    '能自己改键位：前进后退左右、技能、翻滚都能换，改完提示条和 HUD 跟着变',
+    '主页头像可以自己传图，拖动选位置、拉滑块调大小，圆形框里是什么就存什么',
+    '修好键盘翻滚：以前只有触屏按钮能滚，按空格其实没反应',
+    '自动瞄准按端给默认值：手机开、电脑关（用鼠标自己瞄），随时可切',
+  ]],
+  ['v2.8', '手机版帧图集化 + 清晰度上调', [
+    '137 张散图合成一张 frames.webp，首屏加载与解码压力大幅下降',
+    '画布像素比上限 2.0→2.2，降档下限 0.86→0.92，卡一下不会一路糊下去',
+  ]],
+  ['v2.7', '推塔与教学', [
+    '每边三塔、塔自动射击、拆塔即胜，3v3 六人名单按队伍着色',
+    '教学三档，每档 1 分钟，从移动射击到隐藏规则',
+  ]],
+];
+
+  if (document.getElementById('logBtn')) return;
+  const menu = document.getElementById('menu');
+  if (!menu) return;
+  const ctl = document.getElementById('ctlBtn');
+  const btn = document.createElement('button');
+  btn.id = 'logBtn';
+  btn.textContent = '更新记录';
+  btn.style.cssText = 'margin-top:10px;height:40px;padding:0 18px;border:1px solid #e6d5bd;border-radius:12px;'
+    + 'background:#fffaf2;color:#5b4630;font-size:14px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif;';
+  if (ctl && ctl.parentNode) ctl.parentNode.insertBefore(btn, ctl.nextSibling);
+  else menu.appendChild(btn);
+
+  const layer = document.createElement('div');
+  layer.style.cssText = 'position:fixed;inset:0;display:none;align-items:center;justify-content:center;'
+    + 'background:rgba(36,28,22,.55);z-index:73;';
+  const box = document.createElement('div');
+  box.style.cssText = 'width:min(480px,90vw);max-height:82vh;overflow:auto;background:#fff8ef;border-radius:18px;'
+    + 'padding:18px;box-shadow:0 18px 50px rgba(60,40,20,.35);font-family:"Microsoft YaHei",sans-serif;';
+  let html = '<div style="font-size:17px;font-weight:bold;color:#4a3728;margin-bottom:10px;">更新记录</div>';
+  LOG_ITEMS.forEach(function (it) {
+    html += '<div style="margin-bottom:14px;"><div style="font-size:14px;color:#b4741f;">'
+      + it[0] + ' · ' + it[1] + '</div>';
+    it[2].forEach(function (line) {
+      html += '<div style="font-size:13px;color:#6b5644;line-height:1.7;padding-left:2px;">· ' + line + '</div>';
+    });
+    html += '</div>';
+  });
+  html += '<button id="logClose" style="width:100%;height:38px;border:0;border-radius:10px;background:#e8a33c;'
+    + 'color:#fff;font-size:14px;cursor:pointer;">知道了</button>';
+  box.innerHTML = html;
+  layer.appendChild(box);
+  document.body.appendChild(layer);
+
+  box.querySelector('#logClose').onclick = function () { layer.style.display = 'none'; };
+  btn.onclick = function () { layer.style.display = 'flex'; };
+}
+
   const sndBtns = [document.getElementById('sndBtn'), document.getElementById('sndBtn2')].filter(Boolean);
   const refreshSnd = () => {
     const m = Sound.muted;
