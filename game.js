@@ -108,7 +108,10 @@ function loadSprites() {
     try { refreshHeroAvatars(); } catch (e) { /* boot 之前调用时忽略 */ }
   };
   SPR_SHEET.onerror = () => { SPR.ready = false; };
-  SPR_SHEET.src = (window.__ASSET_BASE__ || '') + 'atlas.webp';
+  const base = window.__ASSET_BASE__ || '';
+  // 走 CDN 时必须声明跨域，否则切头像的 canvas 会被标记为污染，toDataURL 直接抛错
+  if (base) SPR_SHEET.crossOrigin = 'anonymous';
+  SPR_SHEET.src = base + 'atlas.webp';
   HEROES.forEach(h => {
     const k = sprKey(h);
     SPR.walk[k] = []; SPR.atk[k] = [];
@@ -124,8 +127,10 @@ function avatarURL(h) {
   if (!box || !SPR.ready) return '';
   const c = document.createElement('canvas');
   c.width = 112; c.height = 112;
-  c.getContext('2d').drawImage(SPR_SHEET, box[0], box[1], box[2], box[3], 0, 0, 112, 112);
-  AV_CACHE[k] = c.toDataURL('image/png');
+  try {
+    c.getContext('2d').drawImage(SPR_SHEET, box[0], box[1], box[2], box[3], 0, 0, 112, 112);
+    AV_CACHE[k] = c.toDataURL('image/png');
+  } catch (e) { return ''; }
   return AV_CACHE[k];
 }
 function refreshHeroAvatars() {
