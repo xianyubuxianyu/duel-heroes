@@ -94,26 +94,50 @@ const HEROES = [
 
 // ---------- 角色帧图（与桌面版同一套三维渲染帧，8 帧行走 + 4~6 帧出手） ----------
 const SPR = { walk: {}, atk: {}, count: 0, ready: false };
+const ATLAS = {"w":1600,"h":1086,"frames":{"w_bat_0":[0,0,86,84],"w_bat_1":[88,0,86,84],"w_bat_2":[176,0,86,84],"w_bat_3":[264,0,86,84],"w_bat_4":[352,0,86,84],"w_bat_5":[440,0,86,84],"w_bat_6":[528,0,86,84],"w_bat_7":[616,0,86,84],"w_chrono_0":[704,0,61,84],"w_chrono_1":[767,0,61,84],"w_chrono_2":[830,0,61,84],"w_chrono_3":[893,0,61,84],"w_chrono_4":[956,0,61,84],"w_chrono_5":[1019,0,61,84],"w_chrono_6":[1082,0,61,84],"w_chrono_7":[1145,0,61,84],"w_gears_0":[1208,0,61,84],"w_gears_1":[1271,0,61,84],"w_gears_2":[1334,0,61,84],"w_gears_3":[1397,0,61,84],"w_gears_4":[1460,0,61,84],"w_gears_5":[1523,0,61,84],"w_gears_6":[0,86,61,84],"w_gears_7":[63,86,61,84],"w_green_0":[126,86,67,84],"w_green_1":[195,86,67,84],"w_green_2":[264,86,67,84],"w_green_3":[333,86,67,84],"w_green_4":[402,86,67,84],"w_green_5":[471,86,67,84],"w_green_6":[540,86,67,84],"w_green_7":[609,86,67,84],"w_gunner_0":[678,86,79,84],"w_gunner_1":[759,86,79,84],"w_gunner_2":[840,86,79,84],"w_gunner_3":[921,86,79,84],"w_gunner_4":[1002,86,79,84],"w_gunner_5":[1083,86,79,84],"w_gunner_6":[1164,86,79,84],"w_gunner_7":[1245,86,79,84],"w_jugg_0":[1326,86,61,84],"w_jugg_1":[1389,86,61,84],"w_jugg_2":[1452,86,61,84],"w_jugg_3":[1515,86,61,84],"w_jugg_4":[0,172,61,84],"w_jugg_5":[63,172,61,84],"w_jugg_6":[126,172,61,84],"w_jugg_7":[189,172,61,84],"w_knife_0":[252,172,84,84],"w_knife_1":[338,172,84,84],"w_knife_2":[424,172,66,84],"w_knife_3":[492,172,66,84],"w_knife_4":[560,172,66,84],"w_knife_5":[628,172,66,84],"w_knife_6":[696,172,66,84],"w_knife_7":[764,172,66,84],"w_laser_0":[832,172,70,84],"w_laser_1":[904,172,70,84],"w_laser_2":[976,172,70,84],"w_laser_3":[1048,172,70,84],"w_laser_4":[1120,172,70,84],"w_laser_5":[1192,172,70,84],"w_laser_6":[1264,172,70,84],"w_laser_7":[1336,172,70,84],"w_ninja_0":[1408,172,61,84],"w_ninja_1":[1471,172,61,84],"w_ninja_2":[1534,172,61,84],"w_ninja_3":[0,258,61,84],"w_ninja_4":[63,258,61,84],"w_ninja_5":[126,258,61,84],"w_ninja_6":[189,258,61,84],"w_ninja_7":[252,258,61,84],"w_pyro_0":[315,258,65,84],"w_pyro_1":[382,258,65,84],"w_pyro_2":[449,258,65,84],"w_pyro_3":[516,258,65,84],"w_pyro_4":[583,258,65,84],"w_pyro_5":[650,258,65,84],"w_pyro_6":[717,258,65,84],"w_pyro_7":[784,258,65,84],"w_reaper_0":[851,258,91,84],"w_reaper_1":[944,258,91,84],"w_reaper_2":[1037,258,91,84],"w_reaper_3":[1130,258,91,84],"w_reaper_4":[1223,258,91,84],"w_reaper_5":[1316,258,91,84],"w_reaper_6":[1409,258,91,84],"w_reaper_7":[1502,258,91,84],"w_scout_0":[0,344,68,84],"w_scout_1":[70,344,68,84],"w_scout_2":[140,344,68,84],"w_scout_3":[210,344,68,84],"w_scout_4":[280,344,68,84],"w_scout_5":[350,344,68,84],"w_scout_6":[420,344,68,84],"w_scout_7":[490,344,68,84],"w_snow_0":[560,344,60,84],"w_snow_1":[622,344,60,84],"w_snow_2":[684,344,60,84],"w_snow_3":[746,344,60,84],"w_snow_4":[808,344,60,84],"w_snow_5":[870,344,60,84],"w_snow_6":[932,344,60,84],"w_snow_7":[994,344,60,84],"w_titan_0":[1056,344,93,84],"w_titan_1":[1151,344,93,84],"w_titan_2":[1246,344,93,84],"w_titan_3":[1341,344,93,84],"w_titan_4":[1436,344,93,84],"w_titan_5":[0,430,93,84],"w_titan_6":[95,430,93,84],"w_titan_7":[190,430,93,84],"w_wizard_0":[285,430,68,84],"w_wizard_1":[355,430,68,84],"w_wizard_2":[425,430,68,84],"w_wizard_3":[495,430,68,84],"w_wizard_4":[565,430,68,84],"w_wizard_5":[635,430,68,84],"w_wizard_6":[705,430,68,84],"w_wizard_7":[775,430,68,84],"w_wukong_0":[845,430,84,84],"w_wukong_1":[931,430,84,84],"w_wukong_2":[1017,430,84,84],"w_wukong_3":[1103,430,84,84],"w_wukong_4":[1189,430,84,84],"w_wukong_5":[1275,430,84,84],"w_wukong_6":[1361,430,84,84],"w_wukong_7":[1447,430,84,84],"wa_bat_0":[0,516,91,84],"wa_bat_1":[93,516,91,84],"wa_bat_2":[186,516,91,84],"wa_bat_3":[279,516,91,84],"wa_chrono_0":[372,516,91,84],"wa_chrono_1":[465,516,91,84],"wa_chrono_2":[558,516,91,84],"wa_chrono_3":[651,516,91,84],"wa_gears_0":[744,516,77,84],"wa_gears_1":[823,516,77,84],"wa_gears_2":[902,516,77,84],"wa_gears_3":[981,516,77,84],"wa_green_0":[1060,516,93,84],"wa_green_1":[1155,516,93,84],"wa_green_2":[1250,516,93,84],"wa_green_3":[1345,516,93,84],"wa_gunner_0":[1440,516,88,84],"wa_gunner_1":[0,602,88,84],"wa_gunner_2":[90,602,88,84],"wa_gunner_3":[180,602,88,84],"wa_jugg_0":[270,602,89,84],"wa_jugg_1":[361,602,89,84],"wa_jugg_2":[452,602,89,84],"wa_jugg_3":[543,602,89,84],"wa_knife_0":[634,602,101,84],"wa_knife_1":[737,602,101,84],"wa_knife_2":[840,602,101,84],"wa_knife_3":[943,602,101,84],"wa_knife_4":[1046,602,101,84],"wa_knife_5":[1149,602,101,84],"wa_laser_0":[1252,602,89,84],"wa_laser_1":[1343,602,89,84],"wa_laser_2":[1434,602,89,84],"wa_laser_3":[0,688,89,84],"wa_ninja_0":[91,688,84,84],"wa_ninja_1":[177,688,84,84],"wa_ninja_2":[263,688,84,84],"wa_ninja_3":[349,688,84,84],"wa_pyro_0":[435,688,95,84],"wa_pyro_1":[532,688,95,84],"wa_pyro_2":[629,688,95,84],"wa_pyro_3":[726,688,95,84],"wa_reaper_0":[823,688,95,84],"wa_reaper_1":[920,688,95,84],"wa_reaper_2":[1017,688,95,84],"wa_reaper_3":[1114,688,95,84],"wa_reaper_4":[1211,688,95,84],"wa_scout_0":[1308,688,89,84],"wa_scout_1":[1399,688,89,84],"wa_scout_2":[1490,688,89,84],"wa_scout_3":[0,774,89,84],"wa_snow_0":[91,774,94,84],"wa_snow_1":[187,774,94,84],"wa_snow_2":[283,774,94,84],"wa_snow_3":[379,774,94,84],"wa_titan_0":[475,774,91,84],"wa_titan_1":[568,774,91,84],"wa_titan_2":[661,774,91,84],"wa_titan_3":[754,774,91,84],"wa_titan_5":[847,774,91,84],"wa_wizard_0":[940,774,84,84],"wa_wizard_1":[1026,774,84,84],"wa_wizard_2":[1112,774,84,84],"wa_wizard_3":[1198,774,84,84],"wa_wukong_0":[1284,774,93,84],"wa_wukong_1":[1379,774,93,84],"wa_wukong_2":[1474,774,93,84],"wa_wukong_3":[0,860,93,84],"wa_wukong_4":[95,860,93,84],"av_bat":[190,860,112,112],"av_chrono":[304,860,112,112],"av_gears":[418,860,112,112],"av_green":[532,860,112,112],"av_gunner":[646,860,112,112],"av_jugg":[760,860,112,112],"av_knife":[874,860,112,112],"av_laser":[988,860,112,112],"av_ninja":[1102,860,112,112],"av_pyro":[1216,860,112,112],"av_reaper":[1330,860,112,112],"av_scout":[1444,860,112,112],"av_seraph":[0,974,112,112],"av_snow":[114,974,112,112],"av_titan":[228,974,112,112],"av_wizard":[342,974,112,112],"av_wukong":[456,974,112,112]}};
+
 const SPR_ALIAS = { blade: 'knife' };
 const ATK_FRAMES = { knife: 6, reaper: 5, titan: 5, wukong: 5 };
 function sprKey(hero) { return SPR_ALIAS[hero.id] || hero.id; }
+const SPR_SHEET = new Image();
+const AV_CACHE = {};
 function loadSprites() {
-  const ids = [];
-  HEROES.forEach(h => { const k = sprKey(h); if (ids.indexOf(k) < 0) ids.push(k); });
-  let pending = 0, done = 0;
-  const tick = () => { done++; SPR.count = done; if (done >= pending) SPR.ready = true; };
-  ids.forEach(id => {
-    SPR.walk[id] = [];
-    SPR.atk[id] = [];
-    for (let i = 0; i < 8; i++) {
-      const img = new Image(); img.src = 'sprites/w_' + id + '_' + i + '.png';
-      SPR.walk[id][i] = img; pending++; img.onload = tick; img.onerror = () => { SPR.walk[id][i] = null; tick(); };
-    }
-    const na = ATK_FRAMES[id] || 4;
-    for (let i = 0; i < na; i++) {
-      const img = new Image(); img.src = 'sprites/wa_' + id + '_' + i + '.png';
-      SPR.atk[id][i] = img; pending++; img.onload = tick; img.onerror = () => { SPR.atk[id][i] = null; tick(); };
-    }
+  // 全部帧图与头像合成在一张 atlas.webp 里，只发一个请求
+  SPR_SHEET.onload = () => {
+    SPR.ready = true; SPR.count = 999;
+    try { refreshHeroAvatars(); } catch (e) { /* boot 之前调用时忽略 */ }
+  };
+  SPR_SHEET.onerror = () => { SPR.ready = false; };
+  SPR_SHEET.src = 'atlas.webp';
+  HEROES.forEach(h => {
+    const k = sprKey(h);
+    SPR.walk[k] = []; SPR.atk[k] = [];
+    for (let i = 0; i < 8; i++) SPR.walk[k][i] = ATLAS.frames['w_' + k + '_' + i] ? ('w_' + k + '_' + i) : null;
+    const na = ATK_FRAMES[k] || 4;
+    for (let i = 0; i < na; i++) SPR.atk[k][i] = ATLAS.frames['wa_' + k + '_' + i] ? ('wa_' + k + '_' + i) : null;
+  });
+}
+function avatarURL(h) {
+  const k = sprKey(h);
+  if (AV_CACHE[k]) return AV_CACHE[k];
+  const box = ATLAS.frames['av_' + k];
+  if (!box || !SPR.ready) return '';
+  const c = document.createElement('canvas');
+  c.width = 112; c.height = 112;
+  c.getContext('2d').drawImage(SPR_SHEET, box[0], box[1], box[2], box[3], 0, 0, 112, 112);
+  AV_CACHE[k] = c.toDataURL('image/png');
+  return AV_CACHE[k];
+}
+function refreshHeroAvatars() {
+  document.querySelectorAll('.hero').forEach(b => {
+    const h = HEROES.find(x => x.id === b.dataset.id);
+    if (!h) return;
+    const url = avatarURL(h);
+    if (!url) return;
+    const slot = b.querySelector('.av');
+    if (!slot) return;
+    if (slot.tagName === 'IMG') { if (slot.src !== url) slot.src = url; }
+    else { const img = document.createElement('img'); img.className = 'av'; img.src = url; slot.replaceWith(img); }
   });
 }
 loadSprites();
@@ -1624,32 +1648,34 @@ function drawFx() {
 }
 
 function pickSpriteFrame(f) {
+  if (!SPR.ready) return null;
   const key = sprKey(f.hero);
   const atk = SPR.atk[key], walk = SPR.walk[key];
-  const ok = a => a && a.complete && a.naturalWidth > 0;
   if ((f.atkAnim || 0) > 0 && atk && atk.length) {
     const na = atk.length;
     let idx = clamp(Math.floor((1 - f.atkAnim / 0.3) * na), 0, na - 1);
-    if (ok(atk[idx])) return atk[idx];
-    for (let i = idx; i >= 0; i--) if (ok(atk[i])) return atk[i];
+    if (atk[idx]) return atk[idx];
+    for (let i = idx; i >= 0; i--) if (atk[i]) return atk[i];
   }
   if (!walk || !walk.length) return null;
   const moving = Math.hypot(f.vx || 0, f.vy || 0) > 12;
   const idx = moving ? (Math.floor(f.walkT * 0.42) % 8) : 0;
-  if (ok(walk[idx])) return walk[idx];
-  for (let i = 0; i < 8; i++) if (ok(walk[i])) return walk[i];
+  if (walk[idx]) return walk[idx];
+  for (let i = 0; i < 8; i++) if (walk[i]) return walk[i];
   return null;
 }
 
-function drawSpriteFrame(f, img) {
+function drawSpriteFrame(f, name) {
+  const box = ATLAS.frames[name];
+  if (!box) return;
   const big = (f.hero.id === 'titan' || f.hero.id === 'jugg');
   const H = big ? 86 : 78;
-  const W = H * img.naturalWidth / img.naturalHeight;
+  const W = H * box[2] / box[3];
   const flip = Math.cos(f.aim) < -0.04;
   ctx.save();
   if (flip) ctx.scale(-1, 1);
   if (f.hitFlash > 0) ctx.globalAlpha = 0.55;
-  ctx.drawImage(img, -W / 2, 28 - H, W, H);
+  ctx.drawImage(SPR_SHEET, box[0], box[1], box[2], box[3], -W / 2, 28 - H, W, H);
   ctx.restore();
 }
 
@@ -2176,7 +2202,11 @@ function boot() {
     const b = document.createElement('button');
     b.className = 'hero' + (i === 0 ? ' on' : '');
     b.dataset.id = h.id;
-    b.innerHTML = `<img class="av" src="portraits/${h.id}.png" alt=""><span class="hn">${h.name}</span><span class="hw">${WEAPONS[h.weapon].name}</span>`;
+    const avUrl = avatarURL(h);
+    b.innerHTML = (avUrl
+      ? `<img class="av" src="${avUrl}" alt="">`
+      : `<img class="av" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" style="background:${h.color}22">`)
+      + `<span class="hn">${h.name}</span><span class="hw">${WEAPONS[h.weapon].name}</span>`;
     b.onclick = () => {
       document.querySelectorAll('.hero').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
