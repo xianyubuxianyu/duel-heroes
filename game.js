@@ -108,7 +108,7 @@ function loadSprites() {
     try { refreshHeroAvatars(); } catch (e) { /* boot 之前调用时忽略 */ }
   };
   SPR_SHEET.onerror = () => { SPR.ready = false; };
-  SPR_SHEET.src = 'atlas.webp';
+  SPR_SHEET.src = (window.__ASSET_BASE__ || '') + 'atlas.webp';
   HEROES.forEach(h => {
     const k = sprKey(h);
     SPR.walk[k] = []; SPR.atk[k] = [];
