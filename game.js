@@ -964,10 +964,18 @@ function updatePlayer(f, dt) {
     if (d > 8) { mx = dx / d; my = dy / d; }
   }
 
-  // 瞄准：鼠标优先，其次触屏右半屏
+  // 瞄准：鼠标优先，其次触屏（触屏优先自动锁定最近的对手）
   const camX = f.x - G.cam.x, camY = f.y - G.cam.y;
   if (touch.firing) {
-    f.aim = Math.atan2(touch.aimY - camY, touch.aimX - camX);
+    let best = null, bd = 620 * 620;
+    for (let i = 0; i < G.fighters.length; i++) {
+      const o = G.fighters[i];
+      if (o === f || !o.alive) continue;
+      const dx = o.x - f.x, dy = o.y - f.y, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = o; }
+    }
+    if (best) f.aim = Math.atan2(best.y - f.y, best.x - f.x);
+    else f.aim = Math.atan2(touch.aimY - camY, touch.aimX - camX);
   } else {
     f.aim = Math.atan2(G.mouse.y - camY, G.mouse.x - camX);
   }
@@ -1963,18 +1971,18 @@ function drawHUD() {
   ctx.font = '12px "Microsoft YaHei", sans-serif';
   ctx.fillText('六人死斗 · 击杀得分', HW / 2, 58);
 
-  // 右上排名
+  // 右上排名（触屏时整体下移，给右上暂停键让位）
   const rank = G.fighters.slice().sort((a, b) => b.score - a.score || b.kills - a.kills);
-  const boxW = 210, boxH = 34 + rank.length * 22;
+  const boxW = 210, boxH = 34 + rank.length * 22, boxY = 16 + (IS_TOUCH ? 46 : 0);
   ctx.fillStyle = 'rgba(255,252,246,0.97)';
-  roundRect(HW - boxW - 18, 16, boxW, boxH, 12); ctx.fill();
+  roundRect(HW - boxW - 18, boxY, boxW, boxH, 12); ctx.fill();
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(90,76,60,0.75)';
   ctx.font = '12px "Microsoft YaHei", sans-serif';
-  ctx.fillText('战况 · 6 人 · 按得分排名', HW - boxW - 4, 36);
+  ctx.fillText('战况 · 6 人 · 按得分排名', HW - boxW - 4, boxY + 20);
   ctx.font = '600 13px "Microsoft YaHei", sans-serif';
   rank.forEach((f, i) => {
-    const yy = 56 + i * 22;
+    const yy = boxY + 40 + i * 22;
     ctx.fillStyle = f.isPlayer ? '#e8694f' : '#4a4139';
     ctx.fillText((i + 1) + '. ' + f.name, HW - boxW, yy);
     ctx.textAlign = 'right';
@@ -2000,7 +2008,7 @@ function drawHUD() {
   if (hintFade > 0.02) {
     ctx.textAlign = 'center';
     const hintTxt = IS_TOUCH
-      ? '左半屏拖动移动 · 右半屏按住射击 · 右下角翻滚 / 技能'
+      ? '左半屏拖动移动 · 右半屏按住射击（自动瞄准）· 右下翻滚 / 技能 · 右上暂停'
       : 'WASD 移动 · 左键射击 · E 技能 · 空格翻滚 · Esc 暂停 · M 静音';
     ctx.font = '12.5px "Microsoft YaHei", sans-serif';
     const hintW = ctx.measureText(hintTxt).width;
@@ -2282,6 +2290,14 @@ function boot() {
     if (G.state !== 'play' || !G.player || !G.player.alive) return;
     useSkill(G.player, G.player.aim);
   });
+  const pauseBtn = document.getElementById('btnPause');
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (G.state === 'play' && !G.choosing) togglePause();
+      else if (G.state === 'pause') togglePause();
+    });
+  }
 
   startLoop();
 
