@@ -215,22 +215,22 @@ const WEAPONS = {
 // ---------- 数据：英雄（17 名，与桌面版同一套数值） ----------
 const HEROES = [
   { id:'ninja',  name:'黑衣忍者', tag:'初始', color:'#35c98a', hearts:5, weapon:'bow',      spd:1.03, dashRed:0.55, dashCost:12, skill:'senbon',      skillCd:8.0,  skillName:'忍法·千本', cost:0,    desc:'标准五心，移速略快，攻守均衡', passive:'忍者步法 · 翻滚减伤 55%、耗体力 12' },
-  { id:'scout',  name:'游侠斥候', tag:'金币', color:'#cea870', hearts:4, weapon:'bow',      spd:1.08, dashRed:0.40, dashCost:9,  skill:'blink',       skillCd:5.0,  skillName:'疾影',     cost:380,  desc:'最便宜的机动位，跑得快、滚得勤，全靠走位躲弹', passive:'轻装 · 翻滚耗体力 9、距离 +15%、减伤 40%' },
-  { id:'green',  name:'青鸾',     tag:'金币', color:'#48a89e', hearts:4, weapon:'bow',      spd:1.04, dashRed:0.30, dashCost:15, skill:'rain',        skillCd:9.5,  skillName:'青羽箭雨', cost:650,  desc:'女弓手 · 触爆箭，走位轻盈，箭尖开花', passive:'触爆箭 · 命中溅射，翻滚后 1.5 秒提速 12%' },
+  { id:'scout',  name:'游侠斥候', tag:'金币', color:'#cea870', hearts:4, weapon:'bow',      spd:1.08, dashRed:0.40, dashPow:1.15, dashCost:9,  skill:'blink',       skillCd:5.0,  skillName:'疾影',     cost:380,  desc:'最便宜的机动位，跑得快、滚得勤，全靠走位躲弹', passive:'轻装 · 翻滚耗体力 9、翻滚距离 +15%、翻滚减伤 40%' },
+  { id:'green',  name:'青鸾',     tag:'金币', color:'#48a89e', hearts:4, weapon:'bow',      spd:1.04, dashRed:0.30, dashCost:15, skill:'rain',        skillCd:9.5,  skillName:'青羽箭雨', cost:650,  desc:'女弓手 · 箭雨覆盖一片，走位轻盈', passive:'青羽箭雨 · 冷却好了优先放' },
   { id:'wizard', name:'蓝袍巫师', tag:'金币', color:'#5c80e0', hearts:4, weapon:'fireball', spd:1.00, dashRed:0.30, dashCost:15, skill:'nova',        skillCd:6.5,  skillName:'霜环',     cost:1100, desc:'初始火球，命中即炸，群伤强', passive:'法盾 · 起步 1 层护身盾', kitShield:1 },
-  { id:'laser',  name:'镭射眼',   tag:'金币', color:'#e25858', hearts:5, weapon:'laser',    spd:1.00, dashRed:0.30, dashCost:15, skill:'fan',         skillCd:10.0, skillName:'三棱光',   cost:1800, desc:'初始激光，瞬发命中，可穿墙', passive:'初始激光 · 可穿墙' },
+  { id:'laser',  name:'镭射眼',   tag:'金币', color:'#e25858', hearts:5, weapon:'laser',    spd:1.00, dashRed:0.30, dashCost:15, skill:'fan',         skillCd:10.0, skillName:'三棱光',   cost:1800, desc:'初始激光，瞬发命中，打得直', passive:'初始激光 · 瞬发命中' },
   { id:'gunner', name:'机炮手',   tag:'金币', color:'#bc985c', hearts:5, weapon:'shotgun',  spd:1.00, dashRed:0.30, dashCost:15, skill:'burst',       skillCd:8.0,  skillName:'火力压制', cost:2400, desc:'贴脸霰弹，一喷一片，靠站桩压人', passive:'霰弹体质 · 五心站桩' },
-  { id:'knife',  name:'赤面刀客', tag:'金币', color:'#c64a4a', hearts:4, weapon:'blade',    spd:1.00, dashRed:0.30, dashCost:15, skill:'slash',       skillCd:9.0,  skillName:'居合',     cost:3200, desc:'近战短刀，贴脸横斩，一刀可斩多人', passive:'刀客 · 起步 1 把环刃、近战挥砍范围 +10%', kitOrbit:1 },
-  { id:'snow',   name:'雪女',     tag:'金币', color:'#96d2f0', hearts:4, weapon:'frost',    spd:1.00, dashRed:0.30, dashCost:15, skill:'blizzard',    skillCd:9.0,  skillName:'极寒领域', cost:4600, desc:'冰锥减速流，用控制换生存', passive:'冰霜护体 · 受伤 -12%，起步自带冰圈', dmgReduce:0.12 },
+  { id:'knife',  name:'赤面刀客', tag:'金币', color:'#c64a4a', hearts:4, weapon:'blade',    spd:1.00, dashRed:0.30, dashCost:15, skill:'slash',       skillCd:9.0,  skillName:'居合',     cost:3200, desc:'近战短刀，贴脸横斩，一刀可斩多人', passive:'刀客 · 近战挥砍范围 +10%' },
+  { id:'snow',   name:'雪女',     tag:'金币', color:'#96d2f0', hearts:4, weapon:'frost',    spd:1.00, dashRed:0.30, dashCost:15, skill:'blizzard',    skillCd:9.0,  skillName:'极寒领域', cost:4600, desc:'冰锥减速流，用控制换生存', passive:'冰霜护体 · 受伤 -12%', dmgReduce:0.12 },
   { id:'pyro',   name:'炼金毒师', tag:'金币', color:'#a8c450', hearts:4, weapon:'poison',   spd:1.00, dashRed:0.30, dashCost:15, skill:'gascloud',    skillCd:10.0, skillName:'毒雾',     cost:6000, desc:'毒镖叠伤，靠持续的毒把血磨干', passive:'毒雾体质 · 中毒更狠' },
   { id:'jugg',   name:'重装炮台', tag:'金币', color:'#a8b0be', hearts:7, weapon:'grenade',  spd:0.93, dashRed:0.30, dashCost:15, skill:'grenade5',    skillCd:15.0, skillName:'弹幕轰炸', cost:8400, desc:'七心重甲，手雷洗地，走得慢但扛得住', passive:'重甲 · 受伤 -11%', dmgReduce:0.11 },
-  { id:'bat',    name:'老爷',     tag:'钻石', color:'#565c6e', hearts:5, weapon:'shuriken', spd:1.00, dashRed:0.30, dashCost:15, skill:'smoke',       skillCd:12.0, skillName:'烟雾弹',   cost:40,   desc:'五心均衡，自带飞镖，正面硬刚', passive:'均衡五心 · 飞镖穿透', gem:true },
-  { id:'gears',  name:'机械师',   tag:'钻石', color:'#c8965a', hearts:5, weapon:'mine',     spd:1.00, dashRed:0.30, dashCost:15, skill:'minefield',   skillCd:8.5,  skillName:'布雷',     cost:70,   desc:'地雷流，靠预判与走位收人头', passive:'工兵直觉 · 拾取范围 +120', magnet:212, gem:true },
-  { id:'wukong', name:'孙悟空',   tag:'钻石', color:'#f0ba50', hearts:5, weapon:'staff',    spd:1.00, dashRed:0.30, dashCost:15, skill:'sweep',       skillCd:10.0, skillName:'如意金箍', cost:96,   desc:'金箍棒横扫成片，一棍扫开一条路', passive:'筋斗云 · 翻滚距离 +18%', gem:true },
-  { id:'chrono', name:'时之沙漏', tag:'钻石', color:'#7ed6d6', hearts:5, weapon:'chain',    spd:1.00, dashRed:0.30, dashCost:15, skill:'slowtime',    skillCd:14.0, skillName:'时间凝滞', cost:160,  desc:'链电锁人，靠减速把对手拖进自己的节奏', passive:'时感 · 技能冷却 -10%', gem:true },
-  { id:'reaper', name:'死神',     tag:'钻石', color:'#7e64b0', hearts:4, weapon:'scythe',   spd:1.00, dashRed:0.30, dashCost:15, skill:'harvest',     skillCd:10.0, skillName:'收割',     cost:200,  desc:'四心近战，可穿墙移动，镰刀大扇形横扫', passive:'穿墙移动 · 镰刀命中回血 8%', gem:true },
+  { id:'bat',    name:'老爷',     tag:'钻石', color:'#565c6e', hearts:5, weapon:'shuriken', spd:1.00, dashRed:0.30, dashCost:15, skill:'smoke',       skillCd:12.0, skillName:'烟雾弹',   cost:40,   desc:'五心均衡，自带飞镖，正面硬刚', passive:'均衡五心 · 飞镖连发', gem:true },
+  { id:'gears',  name:'机械师',   tag:'钻石', color:'#c8965a', hearts:5, weapon:'mine',     spd:1.00, dashRed:0.30, dashCost:15, skill:'minefield',   skillCd:8.5,  skillName:'布雷',     cost:70,   desc:'地雷流，靠预判与走位收人头', passive:'工兵直觉 · 拾取范围 +120', magnet:120, gem:true },
+  { id:'wukong', name:'孙悟空',   tag:'钻石', color:'#f0ba50', hearts:5, weapon:'staff',    spd:1.00, dashRed:0.30, dashPow:1.18, dashCost:15, skill:'sweep',       skillCd:10.0, skillName:'如意金箍', cost:96,   desc:'金箍棒横扫成片，一棍扫开一条路', passive:'筋斗云 · 翻滚距离 +18%', gem:true },
+  { id:'chrono', name:'时之沙漏', tag:'钻石', color:'#7ed6d6', hearts:5, weapon:'chain',    spd:1.00, dashRed:0.30, skillCdCut:0.10, dashCost:15, skill:'slowtime',    skillCd:14.0, skillName:'时间凝滞', cost:160,  desc:'链电锁人，靠减速把对手拖进自己的节奏', passive:'时感 · 技能冷却 -10%', gem:true },
+  { id:'reaper', name:'死神',     tag:'钻石', color:'#7e64b0', hearts:4, weapon:'scythe',   spd:1.00, dashRed:0.30, dashCost:15, skill:'harvest',     skillCd:10.0, skillName:'收割',     cost:200,  desc:'四心近战，镰刀大扇形横扫，贴脸收割', passive:'镰刀大扇形 · 一刀可扫多人', gem:true },
   { id:'titan',  name:'远古石像', tag:'钻石', color:'#96949c', hearts:7, weapon:'axe',      spd:0.93, dashRed:0.30, dashCost:15, skill:'quakestomp',  skillCd:10.5, skillName:'碎地',     cost:240,  desc:'七心巨斧，砸地就把人震开，慢但压得住场', passive:'石肤 · 受伤 -14%', dmgReduce:0.14, gem:true },
-  { id:'seraph', name:'星辉圣女', tag:'典藏', color:'#cedeff', hearts:5, weapon:'sermon',   spd:0.98, dashRed:0.30, dashCost:15, skill:'halo',        skillCd:15.0, skillName:'月华领域', cost:999,  desc:'五心典藏法仪，圣言唤来两名信徒', passive:'星辉庇护 · 受伤 -12%，施放月华后自身提速', dmgReduce:0.12, gem:true },
+  { id:'seraph', name:'星辉圣女', tag:'典藏', color:'#cedeff', hearts:5, weapon:'sermon',   spd:0.98, dashRed:0.30, dashCost:15, skill:'halo',        skillCd:15.0, skillName:'月华领域', cost:999,  desc:'五心典藏法仪，月华领域压场清人', passive:'星辉庇护 · 受伤 -12%，月华领域压制四周', dmgReduce:0.12, gem:true },
 ];
 
 // ---------- 角色帧图（与桌面版同一套三维渲染帧，8 帧行走 + 4~6 帧出手） ----------
@@ -389,7 +389,7 @@ const CARDS = [
   { id:'aoe',    name:'扩散',     desc:'爆炸与溅射范围 +25%',       apply: f => f.mods.aoe += 0.25 },
   { id:'regen',  name:'再生',     desc:'每秒回复 1.2 点生命',       apply: f => f.mods.regen += 1.2 },
   { id:'killhp', name:'饮血',     desc:'每次击杀回复 12 点生命',    apply: f => f.mods.killHp += 12 },
-  { id:'skill',  name:'心法',     desc:'技能冷却 -20%',             apply: f => f.mods.skillCd += 0.2 },
+  { id:'skill',  name:'心法',     desc:'技能冷却 -20%，最多叠到 -60%',             apply: f => f.mods.skillCd = Math.min(0.6, f.mods.skillCd + 0.2) },
   { id:'reach',  name:'远见',     desc:'拾取范围 +60',              apply: f => f.mods.pickup += 60 },
 ];
 
@@ -715,7 +715,7 @@ function makeFighter(hero, isPlayer, name) {
     level: 1, exp: 0, expNeed: 28,
     kills: 0, score: 0, deaths: 0,
     alive: true, respawnT: 0,
-    shield: 0, regenAcc: 0,
+    shield: (hero.kitShield || 0), regenAcc: 0,
     mods: { dmg: 0, rate: 0, move: 0, crit: 0, vamp: 0, bspd: 0, range: 0, aoe: 0, regen: 0, killHp: 0, skillCd: 0, pickup: 0, dashCut: 0 },
     hitFlash: 0, walkT: 0, face: 1,
     ai: { state: 'roam', timer: 0, strafe: 1, target: null, want: 0, react: 0, skill: isPlayer ? 0 : aiSkill() },
@@ -796,11 +796,16 @@ function damage(target, amount, from) {
     pushFloat(target, '挡', false);
     return;
   }
-  target.hp -= amount;
+  let amt = amount;
+  const hr = target.hero || {};
+  if (hr.dmgReduce) amt *= (1 - hr.dmgReduce);
+  if (target.dashT > 0 && hr.dashRed) amt *= (1 - hr.dashRed);
+  amt = Math.max(1, amt);
+  target.hp -= amt;
   target.hitFlash = 0.12;
-  pushFloat(target, String(Math.max(1, Math.round(amount))), amount >= target.maxHp * 0.12);
+  pushFloat(target, String(Math.max(1, Math.round(amt))), amt >= target.maxHp * 0.12);
   if (target.isPlayer) { G.hurtFlash = Math.min(0.5, G.hurtFlash + 0.25); G.shake = Math.max(G.shake, 3); Sound.hurt(); }
-  if (from && from.mods && from.mods.vamp > 0) from.hp = Math.min(from.maxHp, from.hp + amount * from.mods.vamp);
+  if (from && from.mods && from.mods.vamp > 0) from.hp = Math.min(from.maxHp, from.hp + amt * from.mods.vamp);
   if (target.hp <= 0) killFighter(target, from);
 }
 
@@ -926,7 +931,7 @@ function spawnBeam(x, y, angle, range, color) {
 // ---------- 技能 ----------
 function useSkill(f, angle) {
   if (f.skillCd > 0) return;
-  const cd = f.hero.skillCd * (1 - f.mods.skillCd);
+  const cd = f.hero.skillCd * Math.max(0.25, 1 - Math.min(0.6, f.mods.skillCd + (f.hero.skillCdCut || 0)));
   f.skillCd = cd;
   switch (f.hero.skill) {
     case 'senbon': {
@@ -1546,7 +1551,7 @@ function updatePlayer(f, dt) {
   for (let i = G.pickups.length - 1; i >= 0; i--) {
     const p = G.pickups[i];
     const d = Math.hypot(p.x - f.x, p.y - f.y);
-    const grab = 26 + f.mods.pickup;
+    const grab = 26 + f.mods.pickup + (f.hero.magnet || 0);
     if (d < grab) applyPickup(f, p, i);
   }
 }
@@ -1557,7 +1562,7 @@ function tryDash(f, angle, mx, my) {
   if (f.stamina < cost) return;
   f.stamina -= cost;
   f.staminaRegen = 0.5;
-  f.dashT = 0.16;
+  f.dashT = 0.16 * (f.hero.dashPow || 1);
   f.dashDir = angle;
   f.invuln = Math.max(f.invuln, 0.10);
   Sound.pick();
@@ -1695,7 +1700,7 @@ function updateAI(f, dt) {
   // 拾取
   for (let i = G.pickups.length - 1; i >= 0; i--) {
     const p = G.pickups[i];
-    if (Math.hypot(p.x - f.x, p.y - f.y) < 24 + f.mods.pickup) applyPickup(f, p, i);
+    if (Math.hypot(p.x - f.x, p.y - f.y) < 24 + f.mods.pickup + (f.hero.magnet || 0)) applyPickup(f, p, i);
   }
 }
 
