@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="dh-max" content="">
+<title>斗英雄 · 手机版</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #f4ead8; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; color: #2f2a24; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #wrap { position: relative; box-shadow: 0 18px 60px rgba(80,60,40,.18); background: #f7efe0; container-type: size; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  .layer { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 40; }
+  .layer.on { display: flex; }
+
+  /* ---------- 主菜单 ---------- */
+  #menu { background: linear-gradient(160deg, rgba(253,248,239,.90) 0%, rgba(242,230,211,.86) 100%),
+          url('splash.webp') center/cover no-repeat; }
+  .menuBox { width: min(92%, 900px); max-height: 92%; overflow: auto; padding: 4px 10px; }
+  .brand { text-align: center; margin-bottom: 4px; }
+  .brand h1 { margin: 0; font-size: clamp(26px, 5.4cqw, 52px); letter-spacing: .22em; font-weight: 600; color: #3a3229; }
+  .brand .sub { margin-top: 6px; font-size: 13px; letter-spacing: .1em; color: #94836c; }
+  .brand .line { width: 84px; height: 3px; background: #e2673f; margin: 12px auto 0; border-radius: 2px; }
+  .rankBadge { display: inline-block; margin-top: 10px; padding: 4px 14px; border-radius: 14px;
+               border: 1px solid #d9c9ad; font-size: 12px; letter-spacing: .06em; color: #b07a4a; }
+
+  .sect { margin: 18px 0 8px; font-size: 13px; color: #9a8871; letter-spacing: .08em; }
+  #heroPick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .hero {
+    display: flex; align-items: center; gap: 9px; padding: 10px 12px; cursor: pointer;
+    background: #fffdf8; border: 1.5px solid #e6d9c3; border-radius: 12px; color: #4a4139;
+    font-size: 14px; text-align: left; transition: .15s; font-family: inherit;
+  }
+  .hero:hover { border-color: #d8c4a5; transform: translateY(-1px); }
+  .hero.on { border-color: #e2673f; background: #fff6ee; box-shadow: 0 4px 14px rgba(226,103,63,.14); }
+  .hero .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .hero .av { width: 38px; height: 38px; border-radius: 9px; flex: none; object-fit: contain;
+              background: radial-gradient(circle at 50% 78%, #f6ead6, #fffaf2 70%); border: 1px solid #ecdfc9; }
+  .hero .hn { flex: 1; }
+  .hero .hw { font-size: 11px; color: #a4917a; }
+
+  .tips { margin: 14px 0 0; padding: 12px 14px; background: rgba(255,255,255,.6); border-radius: 12px;
+          font-size: 12.5px; line-height: 1.9; color: #7a6a58; }
+  .tips b { font-weight: 600; color: #4a4139; }
+
+  .startRow { display: flex; justify-content: center; margin: 18px 0 6px; }
+  .mainBtn {
+    padding: 13px 54px; font-size: 17px; letter-spacing: .14em; cursor: pointer; font-family: inherit;
+    color: #fff8ef; background: linear-gradient(180deg, #ea7749, #d9542d); border: 0; border-radius: 30px;
+    box-shadow: 0 8px 20px rgba(217,84,45,.28); transition: .15s;
+  }
+  .mainBtn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(217,84,45,.34); }
+  .mainBtn:active { transform: translateY(1px); }
+  .foot { text-align: center; font-size: 11.5px; color: #a8998a; margin: 10px 0 2px; letter-spacing: .06em; }
+  .miniRow { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .mini { padding: 6px 14px; font-size: 11.5px; border-radius: 14px; border: 1px solid #e0d2bc;
+          background: #fffdf8; color: #8a7a66; cursor: pointer; font-family: inherit; letter-spacing: .04em; }
+  .mini:hover { border-color: #d9542d; color: #d9542d; }
+  .ageTag { padding: 4px 10px; border: 1px solid #e0d2bc; border-radius: 10px; font-size: 11px; color: #a8998a; }
+
+  /* ---------- 选卡 ---------- */
+  #cardLayer { background: rgba(26,20,14,.62); flex-direction: column; gap: 14px; }
+  .cardTitle { color: #fff4e2; font-size: 15px; letter-spacing: .16em;
+               padding: 7px 20px; background: rgba(255,255,255,.12); border-radius: 20px; }
+  #cardList { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
+  .card {
+    width: 196px; min-height: 150px; padding: 16px; cursor: pointer; text-align: left; font-family: inherit;
+    background: #fffdf8; border: 0; border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,.25);
+    display: flex; flex-direction: column; gap: 6px; transition: .15s; position: relative; overflow: hidden;
+  }
+  .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+                  background: linear-gradient(90deg, #ea7749, #f0b25a); }
+  .card:hover { transform: translateY(-5px); box-shadow: 0 18px 36px rgba(0,0,0,.32); }
+  .card .k { position: absolute; right: 12px; top: 12px; width: 20px; height: 20px; line-height: 20px;
+             text-align: center; border-radius: 50%; background: #f3e9db; color: #a4917a; font-size: 11px; }
+  .card .nm { font-size: 19px; color: #d9542d; margin-top: 12px; letter-spacing: .06em; }
+  .card .ds { font-size: 12.5px; color: #6e5f4e; line-height: 1.7; }
+
+  /* ---------- 暂停 / 结算 ---------- */
+  #pause, #over { background: rgba(24,18,12,.68); }
+  .panel { width: min(90%, 460px); padding: 26px 24px; background: #fdf8ef; border-radius: 18px; text-align: center;
+           box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+  .panel h2 { margin: 0 0 4px; font-size: 24px; letter-spacing: .1em; color: #3a3229; font-weight: 600; }
+  .panel .sub { font-size: 12.5px; color: #9a8871; margin-bottom: 16px; }
+  .panel .row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; font-size: 13.5px; color: #5b5044;
+                border-radius: 8px; }
+  .panel .row.me { background: #fff1e6; color: #c14a25; }
+  .panel .row .rk { width: 26px; color: #a4937d; }
+  .panel .row .nm { flex: 1; text-align: left; }
+  .panel .row .lv { width: 46px; text-align: right; color: #a4937d; font-size: 12px; }
+  .panel .row .kl { width: 54px; text-align: right; }
+  .panel .row .sc { width: 66px; text-align: right; }
+  .panel .btns { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .ghost { padding: 10px 26px; border-radius: 24px; border: 1.5px solid #e0d2bc; background: #fffdf8;
+           color: #5b5044; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .ghost:hover { border-color: #d9542d; color: #d9542d; }
+  #overInfo { font-size: 13px; color: #8a7a66; margin-top: 4px; }
+  #muteHint { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
+              padding: 6px 14px; border-radius: 14px; background: rgba(70,58,46,.78);
+              color: #fff6e6; font-size: 12px; letter-spacing: .06em; display: none; pointer-events: none; }
+
+  /* ---------- 触屏按钮 ---------- */
+  #touchUI { position: absolute; inset: 0; pointer-events: none; display: none; }
+  #wrap.playing #touchUI.show { display: block; }
+  #touchUI button {
+    position: absolute; pointer-events: auto; border: 0; border-radius: 50%;
+    font-family: inherit; font-size: 13px; color: #fff6e6; letter-spacing: .06em;
+    background: rgba(90,74,58,.55); border: 2px solid rgba(255,246,230,.55);
+    backdrop-filter: blur(2px);
+  }
+  #btnDash { right: 26px; bottom: 26px; width: 84px; height: 84px; }
+  #btnSkill { right: 118px; bottom: 44px; width: 64px; height: 64px; background: rgba(217,84,45,.72); }
+  #touchUI button:active { transform: scale(.94); }
+
+  /* ---------- 小窗口紧凑模式（4399 的 800×600、手机横屏等） ---------- */
+  #wrap.compact .menuBox { padding: 2px 6px; }
+  #wrap.compact .brand h1 { font-size: 34px; letter-spacing: .14em; }
+  #wrap.compact .brand .sub { margin-top: 3px; font-size: 11px; }
+  #wrap.compact .brand .line { margin-top: 7px; width: 62px; height: 2px; }
+  #wrap.compact .rankBadge { margin-top: 6px; padding: 3px 11px; font-size: 11px; }
+  #wrap.compact .sect { margin: 9px 0 5px; font-size: 11.5px; }
+  #wrap.compact #heroPick { gap: 6px; }
+  #wrap.compact .hero { padding: 6px 9px; font-size: 12.5px; gap: 7px; border-radius: 9px; }
+  #wrap.compact .hero .dot { width: 10px; height: 10px; }
+  #wrap.compact .tips { margin: 8px 0 0; padding: 7px 10px; font-size: 10.5px; line-height: 1.6; border-radius: 9px; }
+  #wrap.compact .startRow { margin: 9px 0 3px; }
+  #wrap.compact .mainBtn { padding: 9px 38px; font-size: 15px; }
+  #wrap.compact .miniRow { margin-top: 3px; gap: 6px; }
+  #wrap.compact .mini { padding: 3px 10px; font-size: 10.5px; }
+  #wrap.compact .ageTag { font-size: 10px; padding: 3px 7px; }
+  #wrap.compact .foot { margin: 5px 0 0; font-size: 10.5px; }
+  #wrap.compact .card { width: 168px; min-height: 130px; padding: 13px; }
+  #wrap.compact .card .nm { font-size: 16px; margin-top: 8px; }
+  #wrap.compact .card .ds { font-size: 11px; line-height: 1.6; }
+  #wrap.compact .panel { padding: 18px 16px; }
+  #wrap.compact .panel h2 { font-size: 20px; }
+  #wrap.compact .panel .row { font-size: 12px; padding: 5px 8px; }
+
+  /* 更矮的容器（手机横屏）：再压一档，保证开始按钮不用滚动就能看到 */
+  #wrap.tiny .brand h1 { font-size: 27px; letter-spacing: .12em; }
+  #wrap.tiny .brand .sub { font-size: 10px; margin-top: 2px; }
+  #wrap.tiny .brand .line { display: none; }
+  #wrap.tiny .rankBadge { margin-top: 4px; padding: 2px 9px; font-size: 10px; }
+  #wrap.tiny .sect { margin: 6px 0 4px; font-size: 10.5px; }
+  #wrap.tiny .hero { padding: 5px 8px; font-size: 11.5px; }
+  #wrap.tiny .tips { margin-top: 6px; padding: 6px 8px; font-size: 9.5px; line-height: 1.55; }
+  #wrap.tiny .startRow { margin: 7px 0 2px; }
+  #wrap.tiny .mainBtn { padding: 7px 34px; font-size: 14px; }
+  #wrap.tiny .miniRow { margin-top: 2px; gap: 5px; }
+  #wrap.tiny .mini { padding: 2px 8px; font-size: 9.5px; }
+  #wrap.tiny .ageTag { font-size: 9px; padding: 2px 6px; }
+  #wrap.tiny .foot { margin-top: 3px; font-size: 9.5px; }
+  #wrap.compact .menuBox::-webkit-scrollbar, #wrap.tiny .menuBox::-webkit-scrollbar { width: 4px; }
+  #wrap.compact .menuBox::-webkit-scrollbar-thumb, #wrap.tiny .menuBox::-webkit-scrollbar-thumb {
+    background: rgba(170,150,120,.45); border-radius: 4px; }
+  #wrap.compact .menuBox, #wrap.tiny .menuBox { scrollbar-width: thin; }
+
+  /* ---------- 小屏适配 ---------- */
+  @media (max-width: 760px) {
+    #heroPick { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .brand h1 { letter-spacing: .12em; }
+    .hero { padding: 9px 10px; font-size: 13px; }
+    .hero .hw { display: none; }
+    .tips { font-size: 11.5px; line-height: 1.8; }
+    .mainBtn { padding: 12px 40px; font-size: 16px; }
+    .panel { padding: 18px 16px; }
+    .panel .row { font-size: 12.5px; }
+    #btnDash { width: 74px; height: 74px; right: 18px; bottom: 18px; }
+    #btnSkill { width: 58px; height: 58px; right: 100px; bottom: 30px; }
+  }
+  #rotateTip { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+               background: #f4ead8; color: #6a5a48; font-size: 15px; letter-spacing: .1em; z-index: 99; text-align: center; }
+  @media (orientation: portrait) and (max-width: 820px) {
+    #rotateTip { display: flex; }
+  }
+
+  /* ---------- 手机版触屏控件 ---------- */
+  #game { cursor: default; }
+  #touchUI { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 44; }
+  #wrap.playing #touchUI { display: block; }
+  #touchUI .tc { position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+                 display: flex; align-items: center; justify-content: center;
+                 user-select: none; -webkit-user-select: none; touch-action: none;
+                 font-family: inherit; font-weight: 700; color: #ffe9c6;
+                 background: radial-gradient(circle at 50% 34%, rgba(58,44,32,.72), rgba(24,18,14,.66));
+                 border: 2px solid rgba(255,182,96,.42);
+                 box-shadow: 0 6px 18px rgba(30,20,12,.34), inset 0 1px 0 rgba(255,220,170,.18);
+                 text-shadow: 0 2px 6px rgba(0,0,0,.45); letter-spacing: .04em;
+                 transition: background .08s, border-color .08s, transform .08s; }
+  #touchUI .tc.on { background: radial-gradient(circle at 50% 34%, rgba(255,170,96,.9), rgba(196,88,42,.86));
+                    border-color: rgba(255,236,196,.9); transform: translate(-50%, -50%) scale(.97); }
+  #stickBase { border-radius: 50%; }
+  #stickKnob { position: absolute; width: 40%; height: 40%; border-radius: 50%;
+               background: radial-gradient(circle at 42% 34%, rgba(255,206,150,.95), rgba(226,103,63,.92));
+               border: 2px solid rgba(255,255,255,.66); box-shadow: 0 4px 10px rgba(40,24,12,.35);
+               left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  #btnAtk { border-radius: 50%; font-size: 21px; letter-spacing: .12em; }
+  #btnRoll, #btnSkill2 { border-radius: 50%; font-size: 13px; letter-spacing: .05em; }
+  #btnPause { border-radius: 50%; font-size: 15px; letter-spacing: 0; z-index: 46; }
+  /* 暂停时只留暂停键浮在面板上，其他按键藏掉，面板照常可点 */
+  #wrap.paused #touchUI .tc { opacity: 0; pointer-events: none; }
+  #wrap.paused #touchUI #btnPause { opacity: 1; pointer-events: auto; }
+  #btnPause::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+  #touchUI.editing .tc { border-style: dashed; border-color: #ffb15c; background: rgba(38,28,20,.88); }
+  #layoutBar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px;
+               display: none; align-items: center; gap: 10px; pointer-events: auto; z-index: 42;
+               background: rgba(255,252,246,.96); border: 1px solid rgba(120,98,72,.2);
+               border-radius: 14px; padding: 8px 14px; box-shadow: 0 8px 24px rgba(90,70,50,.18); }
+  #layoutBar.on { display: flex; }
+  #layoutBar input[type=range] { width: 130px; accent-color: #e2673f; }
+  #layoutBar .layTip { font-size: 11.5px; color: #8a7a66; letter-spacing: .04em; }
+
+  /* ---------- 主菜单：账号条 / 模式卡 ---------- */
+  .topBar { gap: 12px; }
+  .acct { display: flex; align-items: center; gap: 9px; flex: 0 1 auto; min-width: 0; }
+  .ava { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: 0 0 auto;
+         background: radial-gradient(circle at 50% 74%, #f7ead4, #fffaf2 72%);
+         border: 2px solid #eadfc9; box-shadow: 0 2px 8px rgba(120,96,66,.10); }
+  .ava canvas { display: block; width: 100%; height: 100%; }
+  .acctMeta { min-width: 0; }
+  .acctName { font-size: 13.5px; font-weight: 800; color: #3c332a; letter-spacing: .04em;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
+  .acctLv { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 10.5px; color: #8d7d68; }
+  .expBar { display: block; width: 78px; height: 5px; border-radius: 3px; overflow: hidden;
+            background: rgba(190,172,144,.34); }
+  .expBar b { display: block; height: 100%; width: 0; border-radius: 3px;
+              background: linear-gradient(90deg, #f0b25a, #e2673f); transition: width .3s; }
+  .wallet { display: flex; gap: 5px; }
+  .wallet span { font-size: 10px; padding: 3px 8px; border-radius: 9px; color: #8a6a3f;
+                 background: rgba(255,255,255,.74); border: 1px solid rgba(190,172,144,.42); white-space: nowrap; }
+  .modeRow { flex: 0 0 auto; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .modeCard { position: relative; flex: 0 0 calc(33.333% - 6px); max-width: calc(33.333% - 6px); min-width: 0; text-align: left; padding: 11px 10px 11px 32px;
+              border-radius: 13px; border: 1.5px solid rgba(190,172,144,.45); background: rgba(255,255,255,.72);
+              font-family: inherit; cursor: pointer; transition: .15s; overflow: hidden; }
+  .modeCard i { position: absolute; left: 10px; top: 12px; font-style: normal; font-size: 9.5px;
+                font-weight: 800; color: #cbb69a; letter-spacing: .04em; }
+  .modeCard b { display: block; font-size: 13.5px; color: #40382e; letter-spacing: .06em;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modeCard span { display: block; margin-top: 2px; font-size: 9.5px; color: #94836c; letter-spacing: .02em;
+                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modeCard.on i { color: #e2673f; }
+  .modeCard.on { border-color: #e2673f; background: #fff6ee; box-shadow: 0 4px 14px rgba(226,103,63,.16); }
+  .modeCard.on b { color: #c14a25; }
+  .modeCard:active { transform: scale(.98); }
+  #wrap.compact .modeCard { flex: 0 0 calc(33.333% - 6px); padding: 8px 9px 8px 26px; }
+  #wrap.compact .modeCard i { left: 8px; top: 6px; font-size: 8.5px; }
+  #wrap.compact .modeCard b { font-size: 11.5px; }
+  #wrap.compact .modeCard span { font-size: 9px; }
+  #wrap.tiny .modeCard span { display: none; }
+  #wrap.compact .ava { width: 32px; height: 32px; }
+  #wrap.compact .wallet { display: none; }
+
+
+  /* ---------- 主菜单：立绘 + 详情 ---------- */
+  #menu { padding: 0; }
+  .menuBox { width: 100%; max-width: 1240px; max-height: 100%; height: 100%;
+             padding: 10px 16px 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .topBar { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; }
+  .brand2 h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: .2em; color: #3c332a; }
+  .brand2 .sub2 { margin-top: 2px; font-size: 11px; letter-spacing: .08em; color: #8d7d68; }
+  .topRight { display: flex; align-items: center; gap: 8px; }
+  .modeChip { font-size: 11px; padding: 4px 10px; border-radius: 10px; color: #7a6a56;
+              background: rgba(255,255,255,.72); border: 1px solid rgba(190,172,144,.4); letter-spacing: .04em; }
+  .rankBadge { font-size: 11px; padding: 4px 10px; border-radius: 10px; color: #b3532f;
+               background: rgba(226,103,63,.12); border: 1px solid rgba(226,103,63,.28); letter-spacing: .04em; }
+  .heroStage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .arrow { flex: 0 0 auto; width: 32px; height: 64px; border-radius: 14px; border: 1px solid rgba(190,172,144,.35);
+           background: rgba(255,255,255,.66); color: #8d7d68; font-size: 20px; line-height: 1; cursor: pointer; }
+  .arrow:active { transform: scale(.95); }
+  .heroArt { position: relative; flex: 0 0 340px; height: min(100%, 408px); display: flex; align-items: center; justify-content: center; }
+  .heroArt::before { content: ''; position: absolute; inset: 4% 6%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 46%, rgba(255,252,246,.78) 0%, rgba(255,248,236,.52) 38%,
+                rgba(238,222,196,.2) 66%, rgba(238,222,196,0) 80%);
+    filter: blur(2px); }
+  .heroArt canvas { position: relative; width: 100%; height: 100%; image-rendering: auto; }
+  .heroInfo { flex: 0 1 auto; min-width: 0; max-width: 620px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+  .hn { display: flex; align-items: baseline; gap: 8px; }
+  #heroName { font-size: 23px; font-weight: 800; letter-spacing: .04em; color: #332c24; }
+  .htag { font-size: 10px; padding: 2px 7px; border-radius: 8px; color: #b3532f;
+          background: rgba(226,103,63,.13); border: 1px solid rgba(226,103,63,.24); }
+  .hsub { font-size: 11.5px; color: #7a6b58; line-height: 1.4; }
+  .skillCard { background: rgba(255,255,255,.8); border: 1px solid rgba(196,178,150,.42);
+               border-radius: 12px; padding: 7px 10px; box-shadow: 0 2px 8px rgba(120,96,66,.06); }
+  .skName { font-size: 12.5px; font-weight: 700; color: #b3532f; letter-spacing: .03em; }
+  .skDesc { margin-top: 2px; font-size: 11px; color: #6c604f; line-height: 1.45; }
+  .bars { display: flex; gap: 14px; }
+  .barRow { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #7a6b58; }
+  .dots { display: flex; gap: 3px; }
+  .dots i { width: 12px; height: 5px; border-radius: 3px; background: rgba(190,172,144,.32); }
+  .dots i.on { background: #e2673f; }
+  .startRow { flex: 0 0 auto; display: flex; justify-content: center; }
+  .startRow .mainBtn { width: min(100%, 460px); padding: 11px 0; font-size: 17px; border-radius: 14px; }
+  .miniRow { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .miniRow .foot { font-size: 10.5px; color: #9c8c78; letter-spacing: .06em; }
+  #wrap.compact .brand2 h1 { font-size: 21px; }
+  #wrap.compact #heroName { font-size: 19px; }
+  #wrap.compact .skDesc { font-size: 10.5px; }
+  #wrap.compact .startRow .mainBtn { padding: 8px 0; font-size: 15px; }
+  #wrap.tiny .brand2 .sub2, #wrap.tiny .hsub { display: none; }
+  #wrap.tiny .skillCard { padding: 5px 8px; }
+</style>
+</head>
+<body>
+<div id="rotateTip">请把手机横过来玩</div>
+<div id="stage">
+  <div id="wrap">
+    <canvas id="game" width="1280" height="720"></canvas>
+    <div id="muteHint">已静音 · 按 M 恢复声音</div>
+    <div id="touchUI">
+      <div id="stickBase" class="tc" data-k="stick"><div id="stickKnob"></div></div>
+      <button id="btnAtk" class="tc" data-k="atk">攻击</button>
+      <button id="btnSkill2" class="tc" data-k="skill">技能</button>
+      <button id="btnRoll" class="tc" data-k="roll">翻滚</button>
+      <button id="btnPause" class="tc" data-k="pause">暂停</button>
+    </div>
+    <div id="layoutBar">
+      <span class="layTip">拖动虚线框调整位置</span>
+      <input id="laySize" type="range" min="56" max="150" value="100" />
+      <button id="layReset" class="mini">恢复默认</button>
+      <button id="layDone" class="mini">完成</button>
+    </div>
+
+    <!-- 主菜单 -->
+    <div id="menu" class="layer on">
+      <div class="menuBox">
+        <div class="topBar">
+          <div class="brand2">
+            <h1>斗英雄</h1>
+            <div class="sub2">手机版 v2.11 · 17 名英雄</div>
+          </div>
+          <div class="acct">
+            <div class="ava"><canvas id="avatarCv" width="112" height="112"></canvas></div>
+            <div class="acctMeta">
+              <div class="acctName">仙羽不咸鱼</div>
+              <div class="acctLv"><span id="acctLv">Lv 1</span><i class="expBar"><b id="expFill"></b></i></div>
+            </div>
+            <div class="wallet">
+              <span id="coinTxt">金币 0</span>
+              <span id="gemTxt">钻石 0</span>
+            </div>
+          </div>
+          <div class="topRight">
+            <span id="rankBadge" class="rankBadge">呆萌青铜 · 0/1</span>
+          </div>
+        </div>
+
+        <div class="heroStage">
+          <button id="heroPrev" class="arrow" aria-label="上一个">‹</button>
+          <div class="heroArt"><canvas id="heroArt"></canvas></div>
+          <div class="heroInfo">
+            <div class="hn"><span id="heroName">黑衣忍者</span><span id="heroTag" class="htag">初始</span></div>
+            <div class="hsub" id="heroDesc">标准五心，移速略快，攻守均衡</div>
+            <div class="skillCard">
+              <div class="skName" id="heroSkillName">E · 忍法·千本</div>
+              <div class="skDesc" id="heroSkillDesc">十二支苦无：五支散射、八支绕背，冷却 8 秒</div>
+            </div>
+            <div class="bars">
+              <div class="barRow"><span>输出</span><i class="dots" id="barAtk"></i></div>
+              <div class="barRow"><span>生存</span><i class="dots" id="barHp"></i></div>
+              <div class="barRow"><span>机动</span><i class="dots" id="barSpd"></i></div>
+            </div>
+          </div>
+          <button id="heroNext" class="arrow" aria-label="下一个">›</button>
+        </div>
+
+        <div class="modeRow">
+          <button class="modeCard" data-m="tutorial"><i>01</i><b>新手引导</b><span>三档 · 每档 1 分钟</span></button>
+          <button class="modeCard on" data-m="classic"><i>02</i><b>限时死斗</b><span>六人混战 · 3 分钟</span></button>
+          <button class="modeCard" data-m="team"><i>03</i><b>3v3 推塔</b><span>攻城拆塔 · 15 分钟</span></button>
+          <button class="modeCard" data-m="fun"><i>04</i><b>娱乐模式</b><span>升级快一倍 · 塔伤 ×2</span></button>
+          <button class="modeCard" data-m="horde"><i>05</i><b>狂潮混战</b><span>10 人 · 全员强化 · 150 秒</span></button>
+          <button class="modeCard" data-m="rush"><i>06</i><b>极速乱斗</b><span>90 秒 · 高节奏</span></button>
+        </div>
+
+        <div class="startRow">
+          <button id="startBtn" class="mainBtn">开始对局</button>
+        </div>
+        <div class="miniRow">
+          <button id="ctlBtn" class="mini">自动瞄准：开</button>
+          <button id="sndBtn" class="mini">声音：开</button>
+          <span class="ageTag">适龄提示 12+</span>
+          <span class="foot">仙羽不咸鱼 · 免费游玩</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 选卡 -->
+    <div id="cardLayer" class="layer">
+      <div class="cardTitle">升级 · 选一张带走</div>
+      <div id="cardList"></div>
+    </div>
+
+    <!-- 暂停 -->
+    <div id="pause" class="layer">
+      <div class="panel">
+        <h2>暂停</h2>
+        <div class="sub">随时可以停下，进度不会丢</div>
+        <div class="sub" style="opacity:.55;font-size:11px;margin-top:2px">手机版 v2.11</div>
+        <div class="btns">
+          <button id="resumeBtn" class="ghost">继续游戏</button>
+          <button id="layoutBtn" class="ghost">按键布局</button>
+          <button id="sndBtn2" class="ghost">声音：开</button>
+          <button id="quitBtn" class="ghost">退出对局</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结算 -->
+    <div id="over" class="layer">
+      <div class="panel">
+        <h2 id="overTitle">第 1 名</h2>
+        <div class="sub" id="overInfo"></div>
+        <div id="rankResult" style="font-size:13px;margin-bottom:8px;letter-spacing:.06em"></div>
+        <div id="overList"></div>
+        <div class="btns">
+          <button id="againBtn" class="ghost">再来一局</button>
+          <button id="homeBtn" class="ghost">返回首页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="game_v211.js"></script>
+</body>
+</html>
