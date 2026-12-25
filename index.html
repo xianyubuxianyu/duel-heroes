@@ -16,49 +16,212 @@
   .layer { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 40; }
   .layer.on { display: flex; }
 
-  /* ---------- 主菜单 ---------- */
-  #menu { background: linear-gradient(160deg, rgba(253,248,239,.94) 0%, rgba(242,230,211,.9) 100%); }
-  .menuBox { width: min(92%, 900px); max-height: 92%; overflow: auto; padding: 4px 10px; }
-  .brand { text-align: center; margin-bottom: 4px; }
-  .brand h1 { margin: 0; font-size: clamp(26px, 5.4cqw, 52px); letter-spacing: .22em; font-weight: 600; color: #3a3229; }
-  .brand .sub { margin-top: 6px; font-size: 13px; letter-spacing: .1em; color: #94836c; }
-  .brand .line { width: 84px; height: 3px; background: #e2673f; margin: 12px auto 0; border-radius: 2px; }
-  .rankBadge { display: inline-block; margin-top: 10px; padding: 4px 14px; border-radius: 14px;
-               border: 1px solid #d9c9ad; font-size: 12px; letter-spacing: .06em; color: #b07a4a; }
+  /* ---------- 主菜单（暗色大厅） ---------- */
+  #menu { padding: 0; overflow: hidden;
+    background:
+      radial-gradient(120% 85% at 50% -12%, rgba(255,146,64,.22), rgba(255,146,64,0) 62%),
+      radial-gradient(70% 60% at 12% 12%, rgba(255,196,120,.10), rgba(255,196,120,0) 70%),
+      linear-gradient(180deg, #1e1610 0%, #150f0b 52%, #0a0705 100%); }
+  #menu::before { content: ''; position: absolute; inset: -4%; z-index: 0;
+    background: url('splash.webp') center/cover no-repeat;
+    filter: blur(2px) saturate(.85) brightness(.40) contrast(1.06); opacity: .60; }
+  #menu::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 28%, rgba(0,0,0,.52) 76%, rgba(0,0,0,.84) 100%),
+      linear-gradient(180deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 70%, rgba(0,0,0,.66) 100%); }
+  #ember { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .95; }
+  .menuBox { position: relative; z-index: 3; width: 100%; max-width: 1320px; height: 100%;
+             padding: 12px 22px 10px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
 
-  .sect { margin: 18px 0 8px; font-size: 13px; color: #9a8871; letter-spacing: .08em; }
-  #heroPick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .hero {
-    display: flex; align-items: center; gap: 9px; padding: 10px 12px; cursor: pointer;
-    background: #fffdf8; border: 1.5px solid #e6d9c3; border-radius: 12px; color: #4a4139;
-    font-size: 14px; text-align: left; transition: .15s; font-family: inherit;
+  .topBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; }
+  .brand2 h1 { margin: 0; font-size: 31px; font-weight: 800; letter-spacing: .26em; line-height: 1.02;
+    background: linear-gradient(180deg, #fff6dd 6%, #ffd089 48%, #e8842f 98%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 9px rgba(255,116,36,.42)); }
+  .brand2 .sub2 { margin-top: 5px; display: inline-block; font-size: 10.5px; letter-spacing: .14em;
+    color: #e6c79c; padding: 3px 10px; border-radius: 8px;
+    background: rgba(255,190,120,.10); border: 1px solid rgba(255,190,120,.22); }
+
+  .acct { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 8px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(60,44,32,.74), rgba(28,20,14,.74));
+    border: 1px solid rgba(255,196,120,.18);
+    box-shadow: 0 6px 20px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,220,170,.10); }
+  .ava { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: 0 0 auto;
+         background: radial-gradient(circle at 50% 74%, #4a3524, #1c140e 72%);
+         border: 2px solid rgba(255,196,120,.44); box-shadow: 0 0 12px rgba(255,150,60,.22); }
+  .ava canvas { display: block; width: 100%; height: 100%; }
+  .acctMeta { min-width: 0; }
+  .acctName { font-size: 13.5px; font-weight: 700; color: #f7e9d5; letter-spacing: .04em;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 136px; }
+  .acctLv { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 10.5px; color: #cbb08b; }
+  .expBar { display: block; width: 78px; height: 5px; border-radius: 3px; overflow: hidden;
+            background: rgba(255,220,170,.14); }
+  .expBar b { display: block; height: 100%; width: 0; border-radius: 3px;
+              background: linear-gradient(90deg, #ffd18a, #ff8a3d); transition: width .3s; }
+  .wallet { display: flex; gap: 5px; }
+  .wallet span { font-size: 10px; padding: 3px 8px; border-radius: 9px; color: #ffcf95;
+                 background: rgba(255,170,80,.10); border: 1px solid rgba(255,170,80,.22); white-space: nowrap; }
+  .rankBadge { font-size: 11px; padding: 5px 11px; border-radius: 11px; letter-spacing: .04em;
+    color: #ffd9a4; background: linear-gradient(180deg, rgba(255,170,80,.18), rgba(255,140,60,.08));
+    border: 1px solid rgba(255,180,100,.32); }
+
+  .lobby { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1.04fr .96fr; gap: 16px; }
+  .stageCol { position: relative; min-height: 0; border-radius: 18px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(72% 62% at 50% 60%, rgba(255,168,86,.18), rgba(255,140,60,0) 72%),
+      linear-gradient(180deg, rgba(42,30,21,.40), rgba(14,10,7,.34));
+    border: 1px solid rgba(255,196,120,.12);
+    box-shadow: inset 0 1px 0 rgba(255,220,170,.07), 0 14px 34px rgba(0,0,0,.30); }
+  .stageCol::before { content: ''; position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%);
+    width: 76%; height: 54%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,168,86,.24) 0%, rgba(255,140,60,.08) 46%, rgba(255,140,60,0) 72%);
+    animation: stagePulse 4.6s ease-in-out infinite; }
+  .stageCol::after { content: ''; position: absolute; left: 50%; bottom: 3.2%; transform: translateX(-50%);
+    width: 72%; height: 17%; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 52%, rgba(255,248,234,.84) 0%, rgba(255,226,182,.46) 30%,
+                rgba(255,186,118,.15) 58%, rgba(255,170,90,0) 78%);
+    filter: blur(7px); }
+  @keyframes stagePulse { 0%,100% { opacity: .72; transform: translateX(-50%) scale(1); }
+                          50% { opacity: 1; transform: translateX(-50%) scale(1.06); } }
+  .heroArt { position: relative; z-index: 2; width: 100%; height: 100%; }
+  .heroArt canvas { display: block; width: 100%; height: 100%;
+    -webkit-mask-image: linear-gradient(180deg, #000 90%, rgba(0,0,0,.55) 96%, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(180deg, #000 90%, rgba(0,0,0,.55) 96%, rgba(0,0,0,0) 100%); }
+  .arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; cursor: pointer;
+    width: 42px; height: 84px; border-radius: 14px; font-size: 24px; line-height: 1; font-family: inherit;
+    color: #ffd9a8; background: linear-gradient(180deg, rgba(62,45,32,.74), rgba(26,18,12,.74));
+    border: 1px solid rgba(255,196,120,.26); box-shadow: 0 6px 18px rgba(0,0,0,.42); transition: .15s; }
+  .arrow:hover { border-color: rgba(255,206,140,.66); color: #fff2da; box-shadow: 0 0 18px rgba(255,150,60,.34); }
+  .arrow:active { transform: translateY(-50%) scale(.94); }
+  .arrow.l { left: 10px; } .arrow.r { right: 10px; }
+
+  .sideCol { min-height: 0; display: flex; flex-direction: column; gap: 9px; justify-content: center; }
+  .infoBox { padding: 12px 15px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(48,35,26,.80), rgba(20,14,10,.82));
+    border: 1px solid rgba(255,196,120,.16);
+    box-shadow: inset 0 1px 0 rgba(255,220,170,.08), 0 12px 28px rgba(0,0,0,.34); }
+  .hn { display: flex; align-items: baseline; gap: 9px; }
+  #heroName { font-size: 26px; font-weight: 800; letter-spacing: .05em;
+    background: linear-gradient(180deg, #fff7e4, #ffcb85);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.55)); }
+  .htag { font-size: 10px; padding: 2px 8px; border-radius: 8px; color: #ffd2a0;
+          background: rgba(255,150,60,.16); border: 1px solid rgba(255,150,60,.36); }
+  .hsub { margin-top: 3px; font-size: 11.5px; color: rgba(246,233,214,.62); line-height: 1.4; }
+  .skillCard { margin-top: 9px; padding: 8px 12px 8px 12px; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255,160,80,.11), rgba(255,140,60,.035));
+    border: 1px solid rgba(255,170,90,.20); border-left: 3px solid #ff8a3d;
+    box-shadow: inset 0 1px 0 rgba(255,220,170,.08); }
+  .skName { font-size: 12.5px; font-weight: 700; color: #ffcf95; letter-spacing: .03em; }
+  .skDesc { margin-top: 3px; font-size: 11px; color: rgba(246,233,214,.62); line-height: 1.5; }
+  .bars { display: flex; gap: 16px; margin-top: 10px; }
+  .barRow { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(246,233,214,.60); }
+  .dots { display: flex; gap: 3px; }
+  .dots i { width: 14px; height: 6px; border-radius: 3px; background: rgba(255,210,160,.14);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,.45); }
+  .dots i.on { background: linear-gradient(180deg, #ffd18a, #f0803a); box-shadow: 0 0 8px rgba(255,150,60,.55); }
+
+  .modeRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .modeCard { position: relative; text-align: left; padding: 9px 11px 9px 40px; border-radius: 12px;
+    overflow: hidden; cursor: pointer; font-family: inherit; transition: .16s;
+    background: linear-gradient(180deg, rgba(54,40,29,.64), rgba(22,16,11,.70));
+    border: 1px solid rgba(255,196,120,.14);
+    box-shadow: inset 0 1px 0 rgba(255,220,170,.07), 0 6px 16px rgba(0,0,0,.22); }
+  .modeCard::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: rgba(255,150,60,0); transition: .16s; }
+  .modeCard i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 22px; height: 22px; line-height: 20px; text-align: center; border-radius: 7px;
+    font-style: normal; font-size: 9.5px; font-weight: 800; color: rgba(255,214,168,.62);
+    background: rgba(255,150,60,.10); border: 1px solid rgba(255,150,60,.18); }
+  .modeCard b { display: block; font-size: 13.5px; color: #f3e6d3; letter-spacing: .04em;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modeCard span { display: block; margin-top: 2px; font-size: 9.5px; color: rgba(246,233,214,.48);
+                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modeCard:hover { transform: translateY(-2px); border-color: rgba(255,180,100,.42); }
+  .modeCard.on { border-color: rgba(255,150,60,.74);
+    background: linear-gradient(180deg, rgba(255,140,60,.24), rgba(110,46,18,.30));
+    box-shadow: 0 8px 22px rgba(255,110,40,.22), inset 0 1px 0 rgba(255,220,170,.18); }
+  .modeCard.on::after { background: linear-gradient(180deg, #ffc76b, #f2702f); box-shadow: 0 0 12px rgba(255,140,60,.85); }
+  .modeCard.on i { color: #1b120a; background: linear-gradient(180deg, #ffd79a, #ff9a4d); border-color: transparent; }
+  .modeCard.on b { color: #fff4e4; }
+  .modeCard.on span { color: rgba(255,228,194,.80); }
+  .modeCard:active { transform: scale(.985); }
+  .modeCard .rec { position: absolute; right: 7px; top: 7px; font-style: normal; font-size: 9px;
+    padding: 1px 6px; border-radius: 7px; color: #1b120a; font-weight: 700;
+    background: linear-gradient(180deg, #ffd79a, #ff9a4d); }
+
+  .startRow { display: flex; margin-top: 2px; }
+  .mainBtn { position: relative; width: 100%; padding: 14px 0; border: 0; border-radius: 14px; cursor: pointer;
+    font-family: inherit; font-size: 19px; font-weight: 700; letter-spacing: .3em; color: #fff7e8;
+    background: linear-gradient(180deg, #ff9a4d 0%, #ee5f28 56%, #c93f18 100%);
+    box-shadow: 0 12px 26px rgba(238,90,40,.38), inset 0 1px 0 rgba(255,236,206,.55),
+                inset 0 -2px 0 rgba(120,30,10,.45); overflow: hidden; transition: .15s;
+    text-shadow: 0 2px 4px rgba(120,40,10,.42); }
+  .mainBtn::after { content: ''; position: absolute; top: 0; bottom: 0; width: 34%; left: -45%;
+    background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.42), rgba(255,255,255,0));
+    transform: skewX(-18deg); animation: sweep 3.6s ease-in-out infinite; }
+  @keyframes sweep { 0% { left: -45%; } 55% { left: 118%; } 100% { left: 118%; } }
+  .mainBtn:hover { transform: translateY(-1px);
+    box-shadow: 0 16px 30px rgba(238,90,40,.46), inset 0 1px 0 rgba(255,236,206,.55); }
+  .mainBtn:active { transform: translateY(1px) scale(.995); }
+
+  .miniRow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .mini { padding: 6px 12px; font-size: 11px; border-radius: 11px; cursor: pointer; font-family: inherit;
+    letter-spacing: .04em; color: rgba(246,233,214,.72); background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,196,120,.16); }
+  .mini:hover { border-color: rgba(255,150,60,.55); color: #ffd9a8; }
+  .ageTag { padding: 4px 9px; border-radius: 9px; font-size: 10px; color: rgba(246,233,214,.45);
+            border: 1px solid rgba(255,255,255,.10); }
+  .foot { font-size: 10.5px; color: rgba(246,233,214,.40); letter-spacing: .08em; }
+
+  /* 矮屏（手机上常见 16:9 手机横屏、4399 的 800x600）再压一档，保证开始键不被切 */
+  @media (max-height: 620px) {
+    #wrap .menuBox { padding: 6px 12px 4px; gap: 6px; }
+    #wrap .brand2 h1 { font-size: 22px; }
+    #wrap .brand2 .sub2 { display: none; }
+    #wrap .infoBox { padding: 8px 10px; }
+    #wrap #heroName { font-size: 20px; }
+    #wrap .skillCard { margin-top: 5px; padding: 5px 9px; }
+    #wrap .bars { margin-top: 6px; gap: 12px; }
+    #wrap .modeCard { padding: 6px 9px 6px 32px; }
+    #wrap .modeCard span { display: none; }
+    #wrap .mainBtn { padding: 9px 0; font-size: 15px; }
+    #wrap .mini { padding: 4px 9px; font-size: 10px; }
+    #wrap .ageTag, #wrap .foot { display: none; }
+    #wrap .arrow { width: 34px; height: 62px; font-size: 18px; }
   }
-  .hero:hover { border-color: #d8c4a5; transform: translateY(-1px); }
-  .hero.on { border-color: #e2673f; background: #fff6ee; box-shadow: 0 4px 14px rgba(226,103,63,.14); }
-  .hero .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-  .hero .av { width: 38px; height: 38px; border-radius: 9px; flex: none; object-fit: contain;
-              background: radial-gradient(circle at 50% 78%, #f6ead6, #fffaf2 70%); border: 1px solid #ecdfc9; }
-  .hero .hn { flex: 1; }
-  .hero .hw { font-size: 11px; color: #a4917a; }
 
-  .tips { margin: 14px 0 0; padding: 12px 14px; background: rgba(255,255,255,.6); border-radius: 12px;
-          font-size: 12.5px; line-height: 1.9; color: #7a6a58; }
-  .tips b { font-weight: 600; color: #4a4139; }
-
-  .startRow { display: flex; justify-content: center; margin: 18px 0 6px; }
-  .mainBtn {
-    padding: 13px 54px; font-size: 17px; letter-spacing: .14em; cursor: pointer; font-family: inherit;
-    color: #fff8ef; background: linear-gradient(180deg, #ea7749, #d9542d); border: 0; border-radius: 30px;
-    box-shadow: 0 8px 20px rgba(217,84,45,.28); transition: .15s;
-  }
-  .mainBtn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(217,84,45,.34); }
-  .mainBtn:active { transform: translateY(1px); }
-  .foot { text-align: center; font-size: 11.5px; color: #a8998a; margin: 10px 0 2px; letter-spacing: .06em; }
-  .miniRow { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 6px; }
-  .mini { padding: 6px 14px; font-size: 11.5px; border-radius: 14px; border: 1px solid #e0d2bc;
-          background: #fffdf8; color: #8a7a66; cursor: pointer; font-family: inherit; letter-spacing: .04em; }
-  .mini:hover { border-color: #d9542d; color: #d9542d; }
-  .ageTag { padding: 4px 10px; border: 1px solid #e0d2bc; border-radius: 10px; font-size: 11px; color: #a8998a; }
+  /* ---------- 主菜单：紧凑 / 极小 ---------- */
+  #wrap.compact .menuBox, #wrap.tiny .menuBox { padding: 8px 12px 6px; gap: 7px; }
+  #wrap.compact .brand2 h1, #wrap.tiny .brand2 h1 { font-size: 22px; }
+  #wrap.compact .brand2 .sub2 { font-size: 9.5px; padding: 2px 8px; margin-top: 3px; }
+  #wrap.compact .acct { padding: 4px 9px 4px 5px; gap: 7px; }
+  #wrap.compact .ava { width: 30px; height: 30px; }
+  #wrap.compact .acctName { font-size: 12px; max-width: 104px; }
+  #wrap.compact .wallet { display: none; }
+  #wrap.compact .lobby { gap: 10px; }
+  #wrap.compact #heroName { font-size: 20px; }
+  #wrap.compact .infoBox { padding: 8px 10px; }
+  #wrap.compact .skillCard { margin-top: 6px; padding: 6px 9px 6px 9px; }
+  #wrap.compact .skDesc { font-size: 10px; }
+  #wrap.compact .modeCard { padding: 7px 9px 7px 34px; }
+  #wrap.compact .modeCard i { left: 8px; width: 19px; height: 19px; line-height: 17px; font-size: 8.5px; }
+  #wrap.compact .modeCard b { font-size: 11.5px; }
+  #wrap.compact .modeCard span { font-size: 9px; }
+  #wrap.compact .mainBtn { padding: 10px 0; font-size: 16px; letter-spacing: .22em; }
+  #wrap.compact .mini { padding: 4px 9px; font-size: 10px; }
+  #wrap.compact .arrow { width: 34px; height: 66px; font-size: 19px; }
+  #wrap.tiny .brand2 h1 { font-size: 19px; }
+  #wrap.tiny .brand2 .sub2 { display: none; }
+  #wrap.tiny .hsub { display: none; }
+  #wrap.tiny .bars { display: none; }
+  #wrap.tiny .skillCard { margin-top: 4px; padding: 4px 7px 4px 7px; }
+  #wrap.tiny .modeCard { padding: 5px 7px 5px 30px; }
+  #wrap.tiny .modeCard span { display: none; }
+  #wrap.tiny .mainBtn { padding: 8px 0; font-size: 14px; }
+  #wrap.tiny .mini { padding: 3px 8px; font-size: 9.5px; }
+  #wrap.tiny .ageTag, #wrap.tiny .foot { display: none; }
 
   /* ---------- 选卡 ---------- */
   #cardLayer { background: rgba(26,20,14,.62); flex-direction: column; gap: 14px; }
@@ -179,30 +342,41 @@
   /* ---------- 手机版触屏控件 ---------- */
   #game { cursor: default; }
   #touchUI { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 44; }
-  #wrap.playing #touchUI { display: block; }
-  /* 桌面端：只留一个暂停键；摇杆与技能键只在真触屏（.show）时出现 */
-  #touchUI .tc { display: none; }
-  #wrap.playing #touchUI.show .tc { display: flex; }
-  #wrap.playing #btnPause { display: flex; }
+  #wrap.playing #touchUI.show { display: block; }
   #touchUI .tc { position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
-                 align-items: center; justify-content: center;
+                 display: flex; align-items: center; justify-content: center;
                  user-select: none; -webkit-user-select: none; touch-action: none;
-                 font-family: inherit; font-weight: 700; color: #6a5a48;
-                 background: rgba(255,252,246,.58); border: 2px solid rgba(120,98,72,.26);
-                 box-shadow: 0 6px 18px rgba(90,70,50,.13); transition: background .08s, border-color .08s; }
-  #touchUI .tc.on { background: rgba(255,238,216,.95); border-color: rgba(226,103,63,.66); }
+                 font-family: inherit; font-weight: 700; color: #ffe9c6;
+                 background: radial-gradient(circle at 50% 34%, rgba(58,44,32,.72), rgba(24,18,14,.66));
+                 border: 2px solid rgba(255,182,96,.42);
+                 box-shadow: 0 6px 18px rgba(30,20,12,.34), inset 0 1px 0 rgba(255,220,170,.18);
+                 text-shadow: 0 2px 6px rgba(0,0,0,.45); letter-spacing: .04em;
+                 transition: background .08s, border-color .08s, transform .08s; }
+  #touchUI .tc.on { background: radial-gradient(circle at 50% 34%, rgba(255,170,96,.9), rgba(196,88,42,.86));
+                    border-color: rgba(255,236,196,.9); transform: translate(-50%, -50%) scale(.97); }
   #stickBase { border-radius: 50%; }
-  #stickKnob { position: absolute; width: 42%; height: 42%; border-radius: 50%;
-               background: rgba(226,103,63,.42); border: 2px solid rgba(255,255,255,.68);
+  #stickKnob { position: absolute; width: 40%; height: 40%; border-radius: 50%;
+               background: radial-gradient(circle at 42% 34%, rgba(255,206,150,.95), rgba(226,103,63,.92));
+               border: 2px solid rgba(255,255,255,.66); box-shadow: 0 4px 10px rgba(40,24,12,.35);
                left: 50%; top: 50%; transform: translate(-50%, -50%); }
-  #btnAtk { border-radius: 50%; font-size: 21px; letter-spacing: .12em; }
+  /* 按键统一加一圈外描边，压下去有暖色内发光，像真手柄的键帽 */
+  #touchUI .tc::before { content: ''; position: absolute; inset: -5px; border-radius: inherit;
+                        border: 1px solid rgba(255,190,120,.18); pointer-events: none; }
+  #btnAtk { border-radius: 50%; font-size: 22px; letter-spacing: .14em;
+            border-width: 2.5px; border-color: rgba(255,196,116,.62);
+            box-shadow: 0 8px 22px rgba(20,12,6,.42), 0 0 26px rgba(255,132,58,.20),
+                        inset 0 1px 0 rgba(255,226,180,.24); }
+  #btnAtk.on { box-shadow: 0 4px 14px rgba(20,12,6,.4), 0 0 34px rgba(255,150,70,.55),
+                          inset 0 2px 10px rgba(255,232,190,.35); }
   #btnRoll, #btnSkill2 { border-radius: 50%; font-size: 13px; letter-spacing: .05em; }
   #btnPause { border-radius: 50%; font-size: 15px; letter-spacing: 0; z-index: 46; }
+  #stickBase::after { content: ''; position: absolute; inset: 9%; border-radius: 50%;
+                      border: 1px dashed rgba(255,196,140,.20); pointer-events: none; }
   /* 暂停时只留暂停键浮在面板上，其他按键藏掉，面板照常可点 */
   #wrap.paused #touchUI .tc { opacity: 0; pointer-events: none; }
   #wrap.paused #touchUI #btnPause { opacity: 1; pointer-events: auto; }
   #btnPause::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
-  #touchUI.editing .tc { border-style: dashed; border-color: #e2673f; background: rgba(255,244,232,.92); }
+  #touchUI.editing .tc { border-style: dashed; border-color: #ffb15c; background: rgba(38,28,20,.88); }
   #layoutBar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px;
                display: none; align-items: center; gap: 10px; pointer-events: auto; z-index: 42;
                background: rgba(255,252,246,.96); border: 1px solid rgba(120,98,72,.2);
@@ -211,94 +385,7 @@
   #layoutBar input[type=range] { width: 130px; accent-color: #e2673f; }
   #layoutBar .layTip { font-size: 11.5px; color: #8a7a66; letter-spacing: .04em; }
 
-  /* ---------- 主菜单：账号条 / 模式卡 ---------- */
-  .topBar { gap: 12px; }
-  .acct { display: flex; align-items: center; gap: 9px; flex: 0 1 auto; min-width: 0; }
-  .ava { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: 0 0 auto;
-         background: radial-gradient(circle at 50% 74%, #f7ead4, #fffaf2 72%);
-         border: 2px solid #eadfc9; box-shadow: 0 2px 8px rgba(120,96,66,.10); }
-  .ava canvas { display: block; width: 100%; height: 100%; }
-  .acctMeta { min-width: 0; }
-  .acctName { font-size: 13.5px; font-weight: 800; color: #3c332a; letter-spacing: .04em;
-              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
-  .acctLv { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 10.5px; color: #8d7d68; }
-  .expBar { display: block; width: 78px; height: 5px; border-radius: 3px; overflow: hidden;
-            background: rgba(190,172,144,.34); }
-  .expBar b { display: block; height: 100%; width: 0; border-radius: 3px;
-              background: linear-gradient(90deg, #f0b25a, #e2673f); transition: width .3s; }
-  .wallet { display: flex; gap: 5px; }
-  .wallet span { font-size: 10px; padding: 3px 8px; border-radius: 9px; color: #8a6a3f;
-                 background: rgba(255,255,255,.74); border: 1px solid rgba(190,172,144,.42); white-space: nowrap; }
-  .modeRow { flex: 0 0 auto; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .modeCard { position: relative; flex: 0 0 calc(33.333% - 6px); max-width: calc(33.333% - 6px); min-width: 0; text-align: left; padding: 11px 10px 11px 32px;
-              border-radius: 13px; border: 1.5px solid rgba(190,172,144,.45); background: rgba(255,255,255,.72);
-              font-family: inherit; cursor: pointer; transition: .15s; overflow: hidden; }
-  .modeCard i { position: absolute; left: 10px; top: 12px; font-style: normal; font-size: 9.5px;
-                font-weight: 800; color: #cbb69a; letter-spacing: .04em; }
-  .modeCard b { display: block; font-size: 13.5px; color: #40382e; letter-spacing: .06em;
-                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .modeCard span { display: block; margin-top: 2px; font-size: 9.5px; color: #94836c; letter-spacing: .02em;
-                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .modeCard.on i { color: #e2673f; }
-  .modeCard.on { border-color: #e2673f; background: #fff6ee; box-shadow: 0 4px 14px rgba(226,103,63,.16); }
-  .modeCard.on b { color: #c14a25; }
-  .modeCard:active { transform: scale(.98); }
-  #wrap.compact .modeCard { flex: 0 0 calc(33.333% - 6px); padding: 8px 9px 8px 26px; }
-  #wrap.compact .modeCard i { left: 8px; top: 6px; font-size: 8.5px; }
-  #wrap.compact .modeCard b { font-size: 11.5px; }
-  #wrap.compact .modeCard span { font-size: 9px; }
-  #wrap.tiny .modeCard span { display: none; }
-  #wrap.compact .ava { width: 32px; height: 32px; }
-  #wrap.compact .wallet { display: none; }
 
-
-  /* ---------- 主菜单：立绘 + 详情 ---------- */
-  #menu { padding: 0; }
-  .menuBox { width: 100%; max-width: 1240px; max-height: 100%; height: 100%;
-             padding: 10px 16px 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
-  .topBar { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; }
-  .brand2 h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: .2em; color: #3c332a; }
-  .brand2 .sub2 { margin-top: 2px; font-size: 11px; letter-spacing: .08em; color: #8d7d68; }
-  .topRight { display: flex; align-items: center; gap: 8px; }
-  .modeChip { font-size: 11px; padding: 4px 10px; border-radius: 10px; color: #7a6a56;
-              background: rgba(255,255,255,.72); border: 1px solid rgba(190,172,144,.4); letter-spacing: .04em; }
-  .rankBadge { font-size: 11px; padding: 4px 10px; border-radius: 10px; color: #b3532f;
-               background: rgba(226,103,63,.12); border: 1px solid rgba(226,103,63,.28); letter-spacing: .04em; }
-  .heroStage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
-  .arrow { flex: 0 0 auto; width: 32px; height: 64px; border-radius: 14px; border: 1px solid rgba(190,172,144,.35);
-           background: rgba(255,255,255,.66); color: #8d7d68; font-size: 20px; line-height: 1; cursor: pointer; }
-  .arrow:active { transform: scale(.95); }
-  .heroArt { position: relative; flex: 0 0 340px; height: min(100%, 408px); display: flex; align-items: center; justify-content: center; }
-  .heroArt::before { content: ''; position: absolute; inset: 2% 4%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.96) 0%, rgba(255,250,240,.72) 42%,
-                rgba(232,214,188,.28) 68%, rgba(232,214,188,0) 78%); }
-  .heroArt canvas { position: relative; width: 100%; height: 100%; image-rendering: auto; }
-  .heroInfo { flex: 0 1 auto; min-width: 0; max-width: 620px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
-  .hn { display: flex; align-items: baseline; gap: 8px; }
-  #heroName { font-size: 23px; font-weight: 800; letter-spacing: .04em; color: #332c24; }
-  .htag { font-size: 10px; padding: 2px 7px; border-radius: 8px; color: #b3532f;
-          background: rgba(226,103,63,.13); border: 1px solid rgba(226,103,63,.24); }
-  .hsub { font-size: 11.5px; color: #7a6b58; line-height: 1.4; }
-  .skillCard { background: rgba(255,255,255,.8); border: 1px solid rgba(196,178,150,.42);
-               border-radius: 12px; padding: 7px 10px; box-shadow: 0 2px 8px rgba(120,96,66,.06); }
-  .skName { font-size: 12.5px; font-weight: 700; color: #b3532f; letter-spacing: .03em; }
-  .skDesc { margin-top: 2px; font-size: 11px; color: #6c604f; line-height: 1.45; }
-  .bars { display: flex; gap: 14px; }
-  .barRow { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #7a6b58; }
-  .dots { display: flex; gap: 3px; }
-  .dots i { width: 12px; height: 5px; border-radius: 3px; background: rgba(190,172,144,.32); }
-  .dots i.on { background: #e2673f; }
-  .startRow { flex: 0 0 auto; display: flex; justify-content: center; }
-  .startRow .mainBtn { width: min(100%, 460px); padding: 11px 0; font-size: 17px; border-radius: 14px; }
-  .miniRow { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-  .miniRow .foot { font-size: 10.5px; color: #9c8c78; letter-spacing: .06em; }
-  #wrap.compact .brand2 h1 { font-size: 21px; }
-  #wrap.compact #heroName { font-size: 19px; }
-  #wrap.compact .skDesc { font-size: 10.5px; }
-  #wrap.compact .startRow .mainBtn { padding: 8px 0; font-size: 15px; }
-  #wrap.tiny .brand2 .sub2, #wrap.tiny .hsub { display: none; }
-  #wrap.tiny .skillCard { padding: 5px 8px; }
 </style>
 </head>
 <body>
@@ -323,11 +410,12 @@
 
     <!-- 主菜单 -->
     <div id="menu" class="layer on">
+      <canvas id="ember"></canvas>
       <div class="menuBox">
         <div class="topBar">
           <div class="brand2">
             <h1>斗英雄</h1>
-            <div class="sub2">网页版 v2.11 · 17 名英雄</div>
+            <div class="sub2">网页版 v2.23 · 17 名英雄</div>
           </div>
           <div class="acct">
             <div class="ava"><canvas id="avatarCv" width="112" height="112"></canvas></div>
@@ -345,42 +433,50 @@
           </div>
         </div>
 
-        <div class="heroStage">
-          <button id="heroPrev" class="arrow" aria-label="上一个">‹</button>
-          <div class="heroArt"><canvas id="heroArt"></canvas></div>
-          <div class="heroInfo">
-            <div class="hn"><span id="heroName">黑衣忍者</span><span id="heroTag" class="htag">初始</span></div>
-            <div class="hsub" id="heroDesc">标准五心，移速略快，攻守均衡</div>
-            <div class="skillCard">
-              <div class="skName" id="heroSkillName">E · 忍法·千本</div>
-              <div class="skDesc" id="heroSkillDesc">十二支苦无：五支散射、八支绕背，冷却 8 秒</div>
+        <div class="lobby">
+          <div class="stageCol">
+            <div class="heroArt"><canvas id="heroArt"></canvas></div>
+            <button id="heroPrev" class="arrow l" aria-label="上一个">‹</button>
+            <button id="heroNext" class="arrow r" aria-label="下一个">›</button>
+          </div>
+
+          <div class="sideCol">
+            <div class="infoBox">
+              <div class="hn"><span id="heroName">黑衣忍者</span><span id="heroTag" class="htag">初始</span></div>
+              <div class="hsub" id="heroDesc">标准五心，移速略快，攻守均衡</div>
+              <div class="skillCard">
+                <div class="skName" id="heroSkillName">E · 忍法·千本　冷却 8 秒</div>
+                <div class="skDesc" id="heroSkillDesc">忍者步法：翻滚减伤 55%，耗体力 12</div>
+              </div>
+              <div class="bars">
+                <div class="barRow"><span>输出</span><i class="dots" id="barAtk"></i></div>
+                <div class="barRow"><span>生存</span><i class="dots" id="barHp"></i></div>
+                <div class="barRow"><span>机动</span><i class="dots" id="barSpd"></i></div>
+              </div>
             </div>
-            <div class="bars">
-              <div class="barRow"><span>输出</span><i class="dots" id="barAtk"></i></div>
-              <div class="barRow"><span>生存</span><i class="dots" id="barHp"></i></div>
-              <div class="barRow"><span>机动</span><i class="dots" id="barSpd"></i></div>
+
+            <div class="modeRow">
+              <button class="modeCard" data-m="tutorial"><i>01</i><em class="rec">推荐</em><b>新手引导</b><span>分步教学 · 约 2 分钟</span></button>
+              <button class="modeCard on" data-m="classic"><i>02</i><b>限时死斗</b><span>六人混战 · 3 分钟</span></button>
+              <button class="modeCard" data-m="team"><i>03</i><b>3v3 推塔</b><span>兵线推进 · 三塔对拆 · 8 分钟</span></button>
+              <button class="modeCard" data-m="horde"><i>04</i><b>狂潮混战</b><span>10 人 · 敌人更硬更痛 · 150 秒</span></button>
+            </div>
+            <button id="moreModeBtn" class="mini" style="margin-top:8px">更多玩法（娱乐 / 极速）▾</button>
+            <div id="moreModes" class="modeRow" style="display:none;margin-top:8px">
+              <button class="modeCard" data-m="fun"><i>05</i><b>娱乐模式</b><span>经验 ×2 · 塔伤 ×1.6</span></button>
+              <button class="modeCard" data-m="rush"><i>06</i><b>极速乱斗</b><span>90 秒 · 移速攻速全加速</span></button>
+            </div>
+
+            <div class="startRow">
+              <button id="startBtn" class="mainBtn">开始对局</button>
+            </div>
+            <div class="miniRow">
+              <button id="ctlBtn" class="mini">自动瞄准：开</button>
+              <button id="sndBtn" class="mini">声音：开</button>
+              <span class="ageTag">适龄提示 12+</span>
+              <span class="foot">仙羽不咸鱼 · 免费游玩</span>
             </div>
           </div>
-          <button id="heroNext" class="arrow" aria-label="下一个">›</button>
-        </div>
-
-        <div class="modeRow">
-          <button class="modeCard" data-m="tutorial"><i>01</i><b>新手引导</b><span>三档 · 每档 1 分钟</span></button>
-          <button class="modeCard on" data-m="classic"><i>02</i><b>限时死斗</b><span>六人混战 · 3 分钟</span></button>
-          <button class="modeCard" data-m="team"><i>03</i><b>3v3 推塔</b><span>攻城拆塔 · 15 分钟</span></button>
-          <button class="modeCard" data-m="fun"><i>04</i><b>娱乐模式</b><span>升级快一倍 · 塔伤 ×2</span></button>
-          <button class="modeCard" data-m="horde"><i>05</i><b>狂潮混战</b><span>10 人 · 全员强化 · 150 秒</span></button>
-          <button class="modeCard" data-m="rush"><i>06</i><b>极速乱斗</b><span>90 秒 · 高节奏</span></button>
-        </div>
-
-        <div class="startRow">
-          <button id="startBtn" class="mainBtn">开始对局</button>
-        </div>
-        <div class="miniRow">
-          <button id="ctlBtn" class="mini">自动瞄准：开</button>
-          <button id="sndBtn" class="mini">声音：开</button>
-          <span class="ageTag">适龄提示 12+</span>
-          <span class="foot">仙羽不咸鱼 · 免费游玩</span>
         </div>
       </div>
     </div>
@@ -396,7 +492,7 @@
       <div class="panel">
         <h2>暂停</h2>
         <div class="sub">随时可以停下，进度不会丢</div>
-        <div class="sub" style="opacity:.55;font-size:11px;margin-top:2px">网页版 v2.11</div>
+        <div class="sub" style="opacity:.55;font-size:11px;margin-top:2px">网页版 v2.23</div>
         <div class="btns">
           <button id="resumeBtn" class="ghost">继续游戏</button>
           <button id="layoutBtn" class="ghost">按键布局</button>
@@ -421,22 +517,72 @@
     </div>
   </div>
 </div>
+<script src="game_v223.js"></script>
 <script>
-  /* 静态资源优先走国内可直连的 CDN，失败自动回退到本站相对路径 */
-  (function () {
-    var isGH = location.hostname.indexOf('github.io') >= 0;
-    if (isGH) window.__ASSET_BASE__ = 'https://gcore.jsdelivr.net/gh/xianyubuxianyu/duel-heroes@main/';
-    function loadScript(src, fallback) {
-      var sc = document.createElement('script');
-      sc.src = src;
-      sc.onerror = function () { window.__ASSET_BASE__ = ''; if (fallback) loadScript(fallback, null); };
-      document.body.appendChild(sc);
+(function () {
+  var cv = document.getElementById('ember');
+  if (!cv) return;
+  var g = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1, ps = [], raf = 0, last = 0;
+  var sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 32;
+  var sg = sprite.getContext('2d');
+  var grd = sg.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, 'rgba(255,226,186,1)');
+  grd.addColorStop(.30, 'rgba(255,178,96,.62)');
+  grd.addColorStop(.62, 'rgba(255,132,52,.20)');
+  grd.addColorStop(1, 'rgba(255,110,40,0)');
+  sg.fillStyle = grd;
+  sg.fillRect(0, 0, 32, 32);
+
+  function size() {
+    var r = cv.getBoundingClientRect();
+    W = r.width; H = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.round(W * dpr));
+    cv.height = Math.max(1, Math.round(H * dpr));
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function newP(y) {
+    return { x: Math.random() * W, y: y, r: .7 + Math.random() * 1.8,
+      vy: 8 + Math.random() * 22, sway: 8 + Math.random() * 24,
+      ph: Math.random() * 6.283, sp: .35 + Math.random() * .85,
+      a: .10 + Math.random() * .30 };
+  }
+  function init() {
+    ps = [];
+    var n = Math.round(Math.min(52, Math.max(16, W / 24)));
+    for (var i = 0; i < n; i++) ps.push(newP(Math.random() * H));
+  }
+  function tick(t) {
+    raf = requestAnimationFrame(tick);
+    if (!W) return;
+    var menu = document.getElementById('menu');
+    if (!menu || menu.offsetParent === null) { last = t; return; }
+    var dt = last ? Math.min(.05, (t - last) / 1000) : .016;
+    last = t;
+    g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      p.y -= p.vy * dt;
+      p.ph += p.sp * dt;
+      if (p.y < -8) { ps[i] = newP(H + 8); continue; }
+      var x = p.x + Math.sin(p.ph) * p.sway;
+      var sz = p.r * 8;
+      g.globalAlpha = p.a;
+      g.drawImage(sprite, x - sz / 2, p.y - sz / 2, sz, sz);
+      g.globalAlpha = p.a * .95;
+      g.fillStyle = 'rgba(255,238,206,1)';
+      g.beginPath(); g.arc(x, p.y, p.r * .62, 0, 6.283); g.fill();
     }
-    var CDN = isGH ? 'https://gcore.jsdelivr.net/gh/xianyubuxianyu/duel-heroes@main/' : '';
-    // GitHub Pages 上走带版本号的文件名，避开 CDN 对同名的旧缓存
-  var GAME_FILE = isGH ? 'game_v211.js' : 'game.js';
-  loadScript(CDN + GAME_FILE, isGH ? 'game_v211.js' : null);
-  })();
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+  }
+  function boot() { size(); init(); if (!raf) raf = requestAnimationFrame(tick); }
+  window.addEventListener('resize', function () { size(); init(); });
+  boot();
+})();
 </script>
 </body>
 </html>
