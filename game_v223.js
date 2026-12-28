@@ -3102,8 +3102,10 @@ function drawSpriteFrame(f, name) {
     }
     if (idx >= hq.f.length) idx = 0;
     const sp = hq.f[idx];
-    const flip = Math.cos(f.aim) < -0.04;
-    const moving = Math.hypot(f.vx || 0, f.vy || 0) > 12;
+    const _mvFlip = Math.hypot(f.vx || 0, f.vy || 0) > 12;
+    const faceX = _mvFlip ? f.vx : Math.cos(f.aim);
+    const flip = faceX < -0.04;
+    const moving = _mvFlip;
     const breath = (atkT <= 0 && !moving) ? 1 + Math.sin(f.walkT * 1.7) * 0.022 : 1;
     // 出手：先压后弹。原来是一路线性推出去，看起来像被人拽着走
     const pAtk = atkT > 0 ? (1 - atkT / 0.3) : 0;
@@ -3134,7 +3136,9 @@ function drawSpriteFrame(f, name) {
   const big = (f.hero.id === 'titan' || f.hero.id === 'jugg');
   const H = big ? 96 : 87;
   const W = H * box[2] / box[3];
-  const flip = Math.cos(f.aim) < -0.04;
+  const _mv2 = Math.hypot(f.vx || 0, f.vy || 0) > 12;
+  const faceX2 = _mv2 ? f.vx : Math.cos(f.aim);
+  const flip = faceX2 < -0.04;
   ctx.save();
   if (flip) ctx.scale(-1, 1);
   if (f.hitFlash > 0) ctx.globalAlpha = 0.55;
@@ -3158,8 +3162,8 @@ function drawFighter(f) {
   const _spd = Math.hypot(f.vx || 0, f.vy || 0);
   const _moving = _spd > 12;
   const _ph = f.walkT;
-  const bob = _moving ? Math.sin(_ph * 1.6) * 1.6 : Math.sin(_ph * 0.9) * 0.7;
-  const sway = _moving ? Math.sin(_ph * 0.8) * 0.9 : 0;
+  const bob = _moving ? Math.sin(_ph * 1.6) * 1.2 : Math.sin(_ph * 0.9) * 0.7;
+  const sway = _moving ? Math.sin(_ph * 0.8) * 0.6 : 0;
   const y = f.y + bob;
 
   // 接地：贴图底边落在 f.y + 29*S 这条线上，影子和光环必须画在同一条线上
@@ -4568,6 +4572,12 @@ function setupChangelog() {
     + 'padding:18px;box-shadow:0 18px 50px rgba(60,40,20,.35);font-family:"Microsoft YaHei",sans-serif;';
 
   const items = [
+    ['v2.24', '走位与取景调校', [
+      '走位时身体朝行进方向转，不再脸朝敌人、脚往后滑的倒退感',
+      '镜头取景上移，人物不再压在屏幕最下方',
+      '走路起伏和左右侧摆幅度收一档，不再晃得厉害',
+      '属性面板生命血条对齐到数值行，排版不再错位',
+    ]],
     ['v2.23', '电脑上也能好好打', [
       '网页版和手机版合并成同一套引擎：电脑打开就是键鼠操作，WASD 走位、鼠标瞄准、按住左键开火、空格翻滚、E 放技能',
       '关掉自动瞄准后画面上有准星，指哪打哪；手机默认自动瞄准，电脑默认自己瞄',
